@@ -287,8 +287,10 @@ class Client:
             if _header_session_id_key in r.headers:
                 self.__session_id = r.headers[_header_session_id_key]
 
-            if r.status != 409:
+            if r.status == 200:
                 return r.data.decode("utf-8")
+            if r.status != 409:  # not from Transmission, e.g. a proxy rejecting a large body
+                raise TransmissionError(f"HTTP {r.status} {r.reason}", original=r)
 
     def _request(
         self,

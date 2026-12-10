@@ -72,6 +72,17 @@ def test_request_invalid_json(success_response: Any) -> None:
         c.logger.exception.assert_called()
 
 
+def test_http_error_status(success_response: Any) -> None:
+    """Verify that a non-200 response (e.g. from a proxy) raises with its status."""
+    with mock.patch("urllib3.HTTPConnectionPool.request") as mock_req:
+        mock_req.side_effect = [
+            success_response(),
+            mock.Mock(status=413, reason="Request Entity Too Large", headers={}),
+        ]
+        with pytest.raises(TransmissionError, match="HTTP 413 Request Entity Too Large"):
+            Client().add_torrent(b"torrent")
+
+
 def test_request_failure_result(success_response: Any) -> None:
     """Verify that a JSON-RPC error response raises a TransmissionError."""
     with mock.patch("urllib3.HTTPConnectionPool.request") as mock_req:
