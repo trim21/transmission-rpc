@@ -330,9 +330,7 @@ class Client:
         try:
             data: ResponseData = json.loads(http_data)
         except json.JSONDecodeError as error:
-            self.logger.exception("Error:")
-            self.logger.exception('Request: "%s"', query)
-            self.logger.exception('HTTP data: "%s"', http_data)
+            self.logger.exception("failed to parse response as json")
             raise TransmissionError(
                 "failed to parse response as json", method=method, argument=arguments, raw_response=http_data
             ) from error
@@ -358,9 +356,7 @@ class Client:
                 try:
                     data = json.loads(http_data)
                 except json.JSONDecodeError as error:
-                    self.logger.exception("Error:")
-                    self.logger.exception('Request: "%s"', query)
-                    self.logger.exception('HTTP data: "%s"', http_data)
+                    self.logger.exception("failed to parse response as json")
                     raise TransmissionError(
                         "failed to parse response as json", method=method, argument=arguments, raw_response=http_data
                     ) from error

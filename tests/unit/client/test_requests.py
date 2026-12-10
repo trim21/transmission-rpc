@@ -69,7 +69,7 @@ def test_request_invalid_json(success_response: Any) -> None:
         with pytest.raises(TransmissionError, match="failed to parse response"):
             c.get_torrents()
 
-        c.logger.exception.assert_called()
+        c.logger.exception.assert_called_once_with("failed to parse response as json")
 
 
 def test_request_failure_result(success_response: Any) -> None:
