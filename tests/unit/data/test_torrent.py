@@ -53,6 +53,7 @@ def test_torrent_defaults_and_basic_props() -> None:
         "hash_string": "hash",
         "files": [{"length": 100, "name": "f1", "bytes_completed": 100}],
         "pieces": "",
+        "piece_count": 0,
     }
     t = Torrent(fields=fields)
 

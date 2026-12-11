@@ -56,6 +56,15 @@ _TLS_CERT_FILE_DEFAULT = os.getenv("TRANSMISSION_RPC_PY_CERT_FILE")
 _TLS_VERIFY_DEFAULT = os.getenv("TRANSMISSION_RPC_PY_DISABLE_TLS_VERIFY") != "1"
 
 
+def _torrent_get_fields(arguments: Iterable[str] | None, default: list[str]) -> list[str]:
+    if not arguments:
+        return default
+    fields = set(arguments) | {"id", "hash_string"}
+    if "pieces" in fields:
+        fields.add("piece_count")
+    return list(fields)
+
+
 class ResponseData(TypedDict, total=False):
     """Transmission RPC response, either JSON-RPC 2.0 or the legacy format."""
 
@@ -661,10 +670,7 @@ class Client:
         Raises:
             KeyError: torrent with given ``torrent_id`` not found
         """
-        if arguments:
-            arguments = list(set(arguments) | {"id", "hash_string"})
-        else:
-            arguments = self.__torrent_get_arguments
+        arguments = _torrent_get_fields(arguments, self.__torrent_get_arguments)
         torrent_id = _parse_torrent_id(torrent_id)
 
         result = self._request(
@@ -691,10 +697,7 @@ class Client:
 
         Returns a list of Torrent object.
         """
-        if arguments:
-            arguments = list(set(arguments) | {"id", "hash_string"})
-        else:
-            arguments = self.__torrent_get_arguments
+        arguments = _torrent_get_fields(arguments, self.__torrent_get_arguments)
         return [
             Torrent(fields=x)
             for x in self._request(RpcMethod.TorrentGet, {"fields": arguments}, ids, timeout=timeout)["torrents"]
@@ -711,10 +714,7 @@ class Client:
             active_torrents, removed_torrents
                 list of recently active torrents and list of torrent-id of recently-removed torrents.
         """
-        if arguments:
-            arguments = list(set(arguments) | {"id", "hash_string"})
-        else:
-            arguments = self.__torrent_get_arguments
+        arguments = _torrent_get_fields(arguments, self.__torrent_get_arguments)
 
         result = self._request(RpcMethod.TorrentGet, {"fields": arguments}, "recently_active", timeout=timeout)
 
