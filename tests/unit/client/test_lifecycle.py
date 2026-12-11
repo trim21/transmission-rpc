@@ -34,6 +34,17 @@ from transmission_rpc.error import TransmissionAuthError
             },
         ),
         (
+            "http://us%40er:p%40ss%3Aw@127.0.0.1:9092/transmission/rpc",
+            {
+                "protocol": "http",
+                "username": "us@er",
+                "password": "p@ss:w",
+                "host": "127.0.0.1",
+                "port": 9092,
+                "path": "/transmission/rpc",
+            },
+        ),
+        (
             "http://127.0.0.1/transmission/rpc",
             {
                 "protocol": "http",
