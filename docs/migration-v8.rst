@@ -74,13 +74,19 @@ A first pass over your own code before upgrading::
 
 * ``Torrent.pieces`` returns ``BitMap`` instead of a base64 string. It only
   implements ``get(index) -> bool``, so iterate
-  ``range(torrent.piece_count)`` when the whole bitfield is needed.
+  ``range(torrent.piece_count)`` when the whole bitfield is needed. An index
+  outside ``range(torrent.piece_count)`` raises ``IndexError``.
 
 * ``Torrent.tracker_list`` preserves tracker tiers as ``list[list[str]]``
   instead of a flat ``list[str]``. Flatten the result when tier information is
   not needed::
 
       [url for tier in torrent.tracker_list for url in tier]
+
+  ``Session.default_trackers`` and ``Client.set_session(default_trackers=...)``
+  use the same tiered ``list[list[str]]``. v7 sent a flat list as one tier,
+  which is ``[urls]``; use ``[[url] for url in urls]`` to announce to every
+  tracker.
 
 * ``Torrent.progress`` is rounded down, so an unfinished torrent never reports
   ``100.0``. To test for completion, use ``left_until_done == 0``.

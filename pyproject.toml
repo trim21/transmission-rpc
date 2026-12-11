@@ -38,10 +38,10 @@ dev = [
     # tests
     'yarl~=1.22',
     'pytest==9.2.0',
-    'pytest-github-actions-annotate-failures==0.4.2',
+    'pytest-github-actions-annotate-failures==0.4.3',
     'coverage~=7.13',
     # types
-    'ty==0.0.100',
+    'ty==1.4.0',
     # docs
     'sphinx==9.2.0; python_version >= "3.12"',
     'furo==2025.12.19; python_version >= "3.12"',

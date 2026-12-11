@@ -12,24 +12,13 @@ def test_session_property_explicit() -> None:
     assert val is True
 
 
-def test_session_default_trackers_list_input() -> None:
-    """
-    Verify `default_trackers` handles different input formats:
-    - Newline-separated string.
-    - Pre-existing list.
-    - Missing fields (None).
-    """
-    # Case 1: default-trackers is a newline-separated string
-    s1 = Session(fields={"default_trackers": "http://t1.com\nhttp://t2.com"})
-    assert s1.default_trackers == ["http://t1.com", "http://t2.com"]
+def test_session_default_trackers_tiers() -> None:
+    """Verify `default_trackers` is parsed into tracker tiers (blank line between tiers)."""
+    s1 = Session(fields={"default_trackers": "http://t1.com\nhttp://t2.com\n\nhttp://t3.com\n"})
+    assert s1.default_trackers == [["http://t1.com", "http://t2.com"], ["http://t3.com"]]
 
-    # Case 2: default-trackers is already a list
-    s2 = Session(fields={"default_trackers": ["http://t3.com"]})
-    assert s2.default_trackers == ["http://t3.com"]
-
-    # Case 3: default-trackers is missing
-    s3 = Session(fields={})
-    assert s3.default_trackers is None
+    s2 = Session(fields={})
+    assert s2.default_trackers is None
 
 
 def test_script_torrent_added_filename() -> None:
