@@ -1,7 +1,9 @@
 import base64
+import json
 import logging
 import pathlib
 import time
+from typing import Any, cast
 from unittest import mock
 from urllib.parse import urljoin
 
@@ -15,7 +17,7 @@ from transmission_rpc.client import Client, ensure_location_str
 from transmission_rpc.constants import RpcMethod
 from transmission_rpc.error import TransmissionAuthError, TransmissionError
 from transmission_rpc.types import File
-from transmission_rpc.utils import _try_read_torrent
+from transmission_rpc.utils import _encode_torrent
 
 
 @pytest.mark.parametrize(
@@ -206,24 +208,38 @@ def test_set_session_cache_size_migration():
 
 
 def test_client_add_url():
-    assert _try_read_torrent(torrent_url) is None, "handle http URL with daemon"
+    request = mock.Mock(return_value={1: mock.sentinel.torrent})
+    with mock.patch("transmission_rpc.client.Client._request", request), mock.patch(
+        "transmission_rpc.client.Client.get_session"
+    ):
+        client = Client()
+        client.add_torrent(torrent_url)
+
+    assert request.call_args.args[1]["filename"] == torrent_url
 
 
 def test_client_add_magnet():
-    assert _try_read_torrent(magnet_url) is None, "handle magnet URL with daemon"
+    request = mock.Mock(return_value={1: mock.sentinel.torrent})
+    with mock.patch("transmission_rpc.client.Client._request", request), mock.patch(
+        "transmission_rpc.client.Client.get_session"
+    ):
+        client = Client()
+        client.add_torrent(magnet_url)
+
+    assert request.call_args.args[1]["filename"] == magnet_url
 
 
 def test_client_add_pathlib_path():
     p = pathlib.Path("tests/fixtures/iso.torrent")
     b64 = base64.b64encode(p.read_bytes()).decode()
-    assert _try_read_torrent(p) == b64, "should skip handle base64 content"
+    assert _encode_torrent(p) == b64, "should skip handle base64 content"
 
 
 def test_client_add_read_file_in_base64():
     with open("tests/fixtures/iso.torrent", "rb") as f:
         content = f.read()
         f.seek(0)
-        data = _try_read_torrent(f)
+        data = _encode_torrent(f)
 
     assert base64.b64encode(content).decode() == data, "should base64 encode torrent file"
 
@@ -231,8 +247,22 @@ def test_client_add_read_file_in_base64():
 def test_client_add_torrent_bytes():
     with open("tests/fixtures/iso.torrent", "rb") as f:
         content = f.read()
-    data = _try_read_torrent(content)
+    data = _encode_torrent(content)
     assert base64.b64encode(content).decode() == data, "should base64 bytes"
+
+
+def test_client_add_torrent_raises_on_invalid_metadata():
+    request = mock.Mock(return_value={1: mock.sentinel.torrent})
+    with mock.patch("transmission_rpc.client.Client._request", request), mock.patch(
+        "transmission_rpc.client.Client.get_session"
+    ):
+        client = Client()
+
+        with pytest.raises(ValueError, match="Torrent metadata is empty"):
+            client.add_torrent(b"")
+
+        with pytest.raises(TypeError, match="torrent must be a URL str"):
+            client.add_torrent(cast("Any", object()))
 
 
 def test_real_add_magnet(tr_client: Client):
@@ -368,6 +398,26 @@ def test_request_does_not_log_request_on_invalid_json():
 
     logger.exception.assert_called_once_with("failed to parse response as json")
     assert "secret-cookie" not in repr(logger.exception.call_args_list)
+
+
+def test_http_error_status():
+    """Verify that a non-200 response (e.g. from a proxy) raises with its status."""
+    init_response = mock.Mock(
+        status_code=200,
+        headers={},
+        text=json.dumps(
+            {
+                "result": "success",
+                "arguments": {"rpc-version": 17, "version": "4.0.0", "rpc-version-semver": "5.0.0"},
+            }
+        ),
+    )
+    error_response = mock.Mock(status_code=413, reason="Request Entity Too Large", headers={})
+    m = mock.Mock(side_effect=[init_response, error_response])
+    with mock.patch("requests.Session.post", m), pytest.raises(
+        TransmissionError, match="HTTP 413 Request Entity Too Large"
+    ):
+        Client().add_torrent(b"torrent")
 
 
 def test_ensure_location_str_relative():
