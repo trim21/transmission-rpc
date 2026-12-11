@@ -337,9 +337,10 @@ def test_http_error_status():
     )
     error_response = mock.Mock(status_code=413, reason="Request Entity Too Large", headers={})
     m = mock.Mock(side_effect=[init_response, error_response])
-    with mock.patch("requests.Session.post", m):
-        with pytest.raises(TransmissionError, match="HTTP 413 Request Entity Too Large"):
-            Client().add_torrent(b"torrent")
+    with mock.patch("requests.Session.post", m), pytest.raises(
+        TransmissionError, match="HTTP 413 Request Entity Too Large"
+    ):
+        Client().add_torrent(b"torrent")
 
 
 def test_ensure_location_str_relative():
