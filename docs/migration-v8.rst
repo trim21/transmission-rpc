@@ -91,6 +91,10 @@ A first pass over your own code before upgrading::
 * ``Torrent.progress`` is rounded down, so an unfinished torrent never reports
   ``100.0``. To test for completion, use ``left_until_done == 0``.
 
+* ``Torrent.available`` is the availability of the wanted data, as in
+  Transmission's web client. With some files unselected, v7 divided by
+  ``total_size`` and reported less than the actual availability.
+
 * ``Client.get_session()`` returns a snapshot: a ``Session`` no longer
   changes when ``get_session()`` is called again. Call it again to get
   current values.
