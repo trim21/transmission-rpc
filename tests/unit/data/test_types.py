@@ -80,6 +80,7 @@ def test_bitmap() -> None:
     assert b.get(1) is False
     assert b.get(7) is False
     assert b.get(8) is False  # out of bounds
+    assert b.get(-2) is False  # negative, not counted from the end
 
 
 def test_args_repr_str() -> None:
