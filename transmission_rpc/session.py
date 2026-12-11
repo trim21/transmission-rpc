@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from transmission_rpc._tracker_list import parse_tracker_list
 from transmission_rpc.types import Container
 
 
@@ -378,19 +379,14 @@ class Session(Container):
         """long version str `$version ($revision)`"""
         return self._get_field("version")
 
-    # Defensive check: handles legacy newline-separated strings and anticipates the JSON-RPC 2.0 shift to native arrays.
     @property
-    def default_trackers(self) -> list[str] | None:
+    def default_trackers(self) -> list[list[str]] | None:
         """
-        list of default trackers to use on public torrents
+        default trackers to use on public torrents, grouped by tracker tier
         new at rpc-version 17
         """
         trackers = self.get("default_trackers")
-        if trackers:
-            if isinstance(trackers, str):
-                return trackers.split("\n")
-            return trackers
-        return None
+        return parse_tracker_list(trackers) if trackers else None
 
     @property
     def rpc_version_semver(self) -> str | None:
