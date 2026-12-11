@@ -109,16 +109,16 @@ def test_torrent_progress_and_availability() -> None:
         "upload_ratio": 1.0,
         "percent_done": 0.5,
         "total_size": 100,
-        "file_stats": [{"bytes_completed": 100, "wanted": True, "priority": 1}],
-        "desired_available": 0,
+        "have_unchecked": 10,
+        "desired_available": 50,
     }
     t = Torrent(fields=fields)
 
-    # available
-    # bytes_done = 100
-    # bytes_avail = 0 + 100 = 100
-    # ratio = 100 / 100 = 1.0 => 100.0
+    # available: (size_when_done - left_until_done + desired_available) / size_when_done;
+    # size_when_done - left_until_done already includes have_unchecked, so it is not added again
     assert t.available == 100.0
+    # only half of the torrent wanted: availability is of the wanted data, not of total_size
+    assert Torrent(fields={**fields, "total_size": 200}).available == 100.0
 
     # Ratio
     assert t.ratio == 1.0
