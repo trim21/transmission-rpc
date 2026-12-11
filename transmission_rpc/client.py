@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import pathlib
@@ -857,7 +858,7 @@ class Client:
         """
         self._request(RpcMethod.SessionGet, timeout=timeout)
         self._update_server_version()
-        return Session(fields=self.__raw_session)
+        return Session(fields=copy.deepcopy(self.__raw_session))
 
     def set_session(
         self,

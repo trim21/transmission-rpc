@@ -37,6 +37,9 @@ semantics in v8. They do not have a cross-version compatibility API:
 * ``Torrent.tracker_list`` preserves tracker tiers instead of returning a flat
   list.
 * ``Client.port_test()`` returns ``PortTestResult`` instead of ``bool``.
+* ``Client.get_session()`` returns a snapshot: a ``Session`` no longer
+  changes when ``get_session()`` is called again. Call it again to get
+  current values.
 
 Version 8 requires Python 3.10 or newer and uses urllib3 instead of requests for
 HTTP transport. Code which accesses private HTTP client attributes is not
