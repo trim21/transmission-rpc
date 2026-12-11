@@ -44,4 +44,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CHANGELOG: "${{ steps.changelog.outputs.changes }}"
-          EXTRA_OPTS: "${{ steps.tag.outputs.previousTag == 'true' && '--prerelease --latest=false' || '--latest' }}"
+          EXTRA_OPTS: "${{ steps.tag.outputs.preRelease == 'true' && '--prerelease --latest=false' || '--latest' }}"
