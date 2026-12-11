@@ -1,11 +1,6 @@
 from __future__ import annotations
 
-<<<<<<< HEAD
-=======
-import base64
 import copy
-import importlib.metadata
->>>>>>> b5f60c9 (fix(client): return `Session` snapshot from `get_session` (#687))
 import json
 import logging
 import pathlib
@@ -861,20 +856,9 @@ class Client:
         """
         Get session parameters. See the Session class for more information.
         """
-<<<<<<< HEAD
         self._request(RpcMethod.SessionGet, timeout=timeout)
         self._update_server_version()
-        return Session(fields=self.__raw_session)
-=======
-
-        data: dict[str, Any] = {}
-        if arguments:
-            data["fields"] = list(arguments)
-
-        self._request(RpcMethod.SessionGet, timeout=timeout, arguments=data)
-        self._update_rpc_version()
         return Session(fields=copy.deepcopy(self.__raw_session))
->>>>>>> b5f60c9 (fix(client): return `Session` snapshot from `get_session` (#687))
 
     def set_session(
         self,

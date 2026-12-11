@@ -309,6 +309,41 @@ def test_real_torrent_start_all(tr_client: Client, fake_hash_factory):
         assert torrent.downloading or torrent.checking, "all torrent should be downloading"
 
 
+def test_get_session_returns_snapshot():
+    """Verify that a `Session` from `get_session` doesn't change on later calls."""
+
+    def session_response(download_dir: str) -> mock.Mock:
+        return mock.Mock(
+            status_code=200,
+            headers={},
+            text=json.dumps(
+                {
+                    "result": "success",
+                    "arguments": {
+                        "rpc-version": 17,
+                        "version": "4.0.0",
+                        "rpc-version-semver": "5.0.0",
+                        "download-dir": download_dir,
+                    },
+                }
+            ),
+        )
+
+    m = mock.Mock(
+        side_effect=[
+            session_response("/init"),
+            session_response("/old"),
+            session_response("/new"),
+        ]
+    )
+    with mock.patch("requests.Session.post", m):
+        client = Client()
+        session = client.get_session()
+        client.get_session()
+
+    assert session.download_dir == "/old"
+
+
 def test_real_session_get(tr_client: Client):
     tr_client.get_session()
 
