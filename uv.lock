@@ -2,7 +2,8 @@ version = 1
 revision = 5
 requires-python = ">=3.10"
 resolution-markers = [
-    "python_full_version >= '3.12'",
+    "python_full_version >= '3.14'",
+    "python_full_version >= '3.12' and python_full_version < '3.14'",
     "python_full_version == '3.11.*'",
     "python_full_version < '3.11'",
 ]
@@ -389,7 +390,8 @@ name = "coverage"
 version = "7.18.0"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version >= '3.12'",
+    "python_full_version >= '3.14'",
+    "python_full_version >= '3.12' and python_full_version < '3.14'",
     "python_full_version == '3.11.*'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/50/6e/25ddd31de302ac7d4a19d10e1750ac13bbf0ca2a040298b9bb26ca0b2fba/coverage-7.18.0.tar.gz", hash = "sha256:dd7258fab7dbc3bedcc94d6e9d4431408e390f080687b3463dbee3147715867f", size = 1016051, upload-time = "2026-11-29T20:36:44.124Z" }
@@ -931,7 +933,8 @@ name = "multidict"
 version = "7.2.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version >= '3.12'",
+    "python_full_version >= '3.14'",
+    "python_full_version >= '3.12' and python_full_version < '3.14'",
     "python_full_version == '3.11.*'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/7b/6b/29ef8e752f5854dcc267ded0652c475bec99b86f255957a0d4fcad657b18/multidict-7.2.1.tar.gz", hash = "sha256:e8af3e6f1bdbc31fd762b094133b478b89988eaebc63cbe82b1d9e3bbd15cede", size = 369994, upload-time = "2026-10-24T20:41:35.457Z" }
@@ -1334,7 +1337,7 @@ wheels = [
 
 [[package]]
 name = "sphinx"
-version = "9.1.1"
+version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "alabaster" },
@@ -1355,9 +1358,9 @@ dependencies = [
     { name = "sphinxcontrib-qthelp" },
     { name = "sphinxcontrib-serializinghtml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fc/73/567727fc8c8d85bc3adc88a246e12937cfda8d565cf1d80e85bceaa61fe5/sphinx-9.1.1.tar.gz", hash = "sha256:48b627f02908f22c601b3ba9c7b17265b4f315dd05c8bc64cd4da41183f44fbc", size = 8725638, upload-time = "2026-10-20T00:41:13.96Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/64/d4/413466f0be8b1cb0e3e43893a148b96d7462d0923d82b4166b21afc5f30c/sphinx-9.2.0.tar.gz", hash = "sha256:90470459f3cab15d9dfed146c71cf77694b0445df17b2e0e69059cb9f7fc9ee4", size = 8782438, upload-time = "2026-10-21T00:05:15.019Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/47/18/3c66ea76da7de47e716b181c35bdbfafbd5e9af0bb247b14578e9de348e9/sphinx-9.1.1-py3-none-any.whl", hash = "sha256:f8b60013ce25017be41a509e5c2d265bc1918410061315c36b809c7f335646c0", size = 3923559, upload-time = "2026-10-20T00:41:11.288Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/28/a0c50761cd215b7042f4bc617a6bc5c0cd7be62f75bc908e169e28a4d21e/sphinx-9.2.0-py3-none-any.whl", hash = "sha256:4c3ec13b612712c0d3ce4cbdd9e3eb91e68577e07a8e31f32f21cf178453578c", size = 3925388, upload-time = "2026-10-21T00:05:12.241Z" },
 ]
 
 [[package]]
@@ -1415,15 +1418,15 @@ wheels = [
 
 [[package]]
 name = "sphinx-new-tab-link"
-version = "0.8.2"
+version = "0.8.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "sphinx" },
     { name = "sphinxcontrib-extdevhelper-kasane" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d2/b9/ee505f904abefa6b574736c93813275a22821933cf2293c83893107eecb6/sphinx_new_tab_link-0.8.2.tar.gz", hash = "sha256:8a339fbfcb1712db8eb3d503c61b86da11a52f1216bd308d6f6dcec6139dd8ea", size = 7820, upload-time = "2026-08-26T13:08:21.037Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/dd/fb/ad828e033360d5c72166973d6aa39a22cd4ca0fa5b5563dad3d2f4fe4215/sphinx_new_tab_link-0.8.3.tar.gz", hash = "sha256:f79098a1c0e271b4ab3ab30fcb7faf8ab6d4bf58aa46e76c04ecf729516a8b7e", size = 7813, upload-time = "2026-12-09T11:40:33.954Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/65/67/ff27727d2a27dcd8e7c5a3fc27102aacd2063dbb33364d4ad245bd915266/sphinx_new_tab_link-0.8.2-py3-none-any.whl", hash = "sha256:c347d2a228d24f522d8b2c7e9aa453fcea87cfc0a98f50617a4dac702e9e3f9f", size = 6154, upload-time = "2026-08-26T13:08:19.713Z" },
+    { url = "https://files.pythonhosted.org/packages/67/89/75717b0db418950221c65a3b70387b63f2b61d181522de9b3821da34e852/sphinx_new_tab_link-0.8.3-py3-none-any.whl", hash = "sha256:fcfb961482296a27c28dd217d47bbcfc651bc0ba76c0a9566a0e7b577582b524", size = 6159, upload-time = "2026-12-09T11:40:32.92Z" },
 ]
 
 [[package]]
@@ -1498,7 +1501,6 @@ version = "1.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
-    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/48/bb/3d8757f21e9a53d9035c9eb039a777047139a16bfdbedfc7a58241c3d914/starlette-1.10.0.tar.gz", hash = "sha256:b8399098d4c1e3522734f7235dc79b1fc967f96cf139c81e0fa30479e0685f9b", size = 2734356, upload-time = "2026-10-24T15:04:12.342Z" }
 wheels = [
@@ -1591,14 +1593,14 @@ dependencies = [
 dev = [
     { name = "coverage", version = "7.16.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "coverage", version = "7.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "furo", marker = "python_full_version >= '3.12'" },
+    { name = "furo", marker = "python_full_version >= '3.14'" },
     { name = "pytest" },
     { name = "pytest-github-actions-annotate-failures" },
-    { name = "sphinx", marker = "python_full_version >= '3.12'" },
-    { name = "sphinx-autobuild", marker = "python_full_version >= '3.12'" },
-    { name = "sphinx-copybutton", marker = "python_full_version >= '3.12'" },
-    { name = "sphinx-github-style", marker = "python_full_version >= '3.12'" },
-    { name = "sphinx-new-tab-link", marker = "python_full_version >= '3.12'" },
+    { name = "sphinx", marker = "python_full_version >= '3.14'" },
+    { name = "sphinx-autobuild", marker = "python_full_version >= '3.14'" },
+    { name = "sphinx-copybutton", marker = "python_full_version >= '3.14'" },
+    { name = "sphinx-github-style", marker = "python_full_version >= '3.14'" },
+    { name = "sphinx-new-tab-link", marker = "python_full_version >= '3.14'" },
     { name = "ty" },
     { name = "yarl" },
 ]
@@ -1607,14 +1609,14 @@ dev = [
 requires-dist = [
     { name = "certifi", specifier = ">=2017.4.17" },
     { name = "coverage", marker = "extra == 'dev'", specifier = "~=7.13" },
-    { name = "furo", marker = "python_full_version >= '3.12' and extra == 'dev'", specifier = "==2025.12.19" },
+    { name = "furo", marker = "python_full_version >= '3.14' and extra == 'dev'", specifier = "==2025.12.19" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "==9.2.0" },
     { name = "pytest-github-actions-annotate-failures", marker = "extra == 'dev'", specifier = "==0.4.3" },
-    { name = "sphinx", marker = "python_full_version >= '3.12' and extra == 'dev'", specifier = "==9.1.1" },
-    { name = "sphinx-autobuild", marker = "python_full_version >= '3.12' and extra == 'dev'", specifier = "==2025.8.25" },
-    { name = "sphinx-copybutton", marker = "python_full_version >= '3.12' and extra == 'dev'", specifier = "==0.5.2" },
-    { name = "sphinx-github-style", marker = "python_full_version >= '3.12' and extra == 'dev'", specifier = "==1.2.2" },
-    { name = "sphinx-new-tab-link", marker = "python_full_version >= '3.12' and extra == 'dev'", specifier = "==0.8.2" },
+    { name = "sphinx", marker = "python_full_version >= '3.14' and extra == 'dev'", specifier = "==9.2.0" },
+    { name = "sphinx-autobuild", marker = "python_full_version >= '3.14' and extra == 'dev'", specifier = "==2025.8.25" },
+    { name = "sphinx-copybutton", marker = "python_full_version >= '3.14' and extra == 'dev'", specifier = "==0.5.2" },
+    { name = "sphinx-github-style", marker = "python_full_version >= '3.14' and extra == 'dev'", specifier = "==1.2.2" },
+    { name = "sphinx-new-tab-link", marker = "python_full_version >= '3.14' and extra == 'dev'", specifier = "==0.8.3" },
     { name = "ty", marker = "extra == 'dev'", specifier = "==1.4.0" },
     { name = "typing-extensions", specifier = ">=4.5.0" },
     { name = "urllib3", specifier = "~=2.2" },

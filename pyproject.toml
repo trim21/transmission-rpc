@@ -43,12 +43,12 @@ dev = [
     # types
     'ty==1.4.0',
     # docs
-    'sphinx==9.2.0; python_version >= "3.12"',
-    'furo==2025.12.19; python_version >= "3.12"',
-    'sphinx-copybutton==0.5.2 ; python_version >= "3.12"',
-    'sphinx-new-tab-link==0.8.3; python_version >= "3.12"',
-    'sphinx-github-style==1.2.2 ; python_version >= "3.12"',
-    'sphinx-autobuild==2025.8.25; python_version >= "3.12"',
+    'sphinx==9.2.0; python_version >= "3.14"',
+    'furo==2025.12.19; python_version >= "3.14"',
+    'sphinx-copybutton==0.5.2 ; python_version >= "3.14"',
+    'sphinx-new-tab-link==0.8.3; python_version >= "3.14"',
+    'sphinx-github-style==1.2.2 ; python_version >= "3.14"',
+    'sphinx-autobuild==2025.8.25; python_version >= "3.14"',
 ]
 
 [tool.coverage.run]
