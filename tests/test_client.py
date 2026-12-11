@@ -1,4 +1,5 @@
 import base64
+import json
 import pathlib
 import time
 from unittest import mock
@@ -11,7 +12,7 @@ from typing_extensions import Literal
 from tests.util import ServerTooLowError, skip_on
 from transmission_rpc import DEFAULT_TIMEOUT, LOGGER, from_url
 from transmission_rpc.client import Client, ensure_location_str
-from transmission_rpc.error import TransmissionAuthError
+from transmission_rpc.error import TransmissionAuthError, TransmissionError
 from transmission_rpc.types import File
 from transmission_rpc.utils import _try_read_torrent
 
@@ -320,6 +321,26 @@ def test_raise_unauthorized(status_code):
     m = mock.Mock(return_value=mock.Mock(status_code=status_code))
     with mock.patch("requests.Session.post", m), pytest.raises(TransmissionAuthError):
         Client()
+
+
+def test_http_error_status():
+    """Verify that a non-200 response (e.g. from a proxy) raises with its status."""
+    init_response = mock.Mock(
+        status_code=200,
+        headers={},
+        text=json.dumps(
+            {
+                "result": "success",
+                "arguments": {"rpc-version": 17, "version": "4.0.0", "rpc-version-semver": "5.0.0"},
+            }
+        ),
+    )
+    error_response = mock.Mock(status_code=413, reason="Request Entity Too Large", headers={})
+    m = mock.Mock(side_effect=[init_response, error_response])
+    with mock.patch("requests.Session.post", m), pytest.raises(
+        TransmissionError, match="HTTP 413 Request Entity Too Large"
+    ):
+        Client().add_torrent(b"torrent")
 
 
 def test_ensure_location_str_relative():
