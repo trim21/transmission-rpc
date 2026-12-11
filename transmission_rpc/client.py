@@ -286,6 +286,7 @@ class Client:
                     json=query,
                     timeout=timeout,
                 )
+            # NewConnectionError (refused, DNS) subclasses ConnectTimeoutError, a TimeoutError, so it must come first
             except urllib3.exceptions.NewConnectionError as e:
                 raise TransmissionConnectError(f"can't connect to transmission daemon: {e!s}") from e
             except urllib3.exceptions.TimeoutError as e:
