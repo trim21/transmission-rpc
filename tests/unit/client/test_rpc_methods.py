@@ -326,6 +326,19 @@ def test_get_torrent_not_found(mock_network: Any, success_response: Any) -> None
         c.get_torrent(1)
 
 
+def test_get_session_returns_snapshot(mock_network: Any, success_response: Any) -> None:
+    """Verify that a `Session` from `get_session` doesn't change on later calls."""
+    mock_network.side_effect = [
+        success_response(),
+        success_response({"download_dir": "/old"}),
+        success_response({"download_dir": "/new"}),
+    ]
+    c = Client()
+    session = c.get_session()
+    c.get_session()
+    assert session.download_dir == "/old"
+
+
 def test_session_stats_legacy(mock_network: Any, success_response: Any) -> None:
     """Verify `session_stats` compatibility with older response formats."""
     mock_network.side_effect = [

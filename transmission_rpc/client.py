@@ -948,7 +948,7 @@ class Client:
 
         self._request(RpcMethod.SessionGet, timeout=timeout, arguments=data)
         self._update_rpc_version()
-        return Session(fields=self.__raw_session)
+        return Session(fields=dict(self.__raw_session))
 
     def set_session(
         self,

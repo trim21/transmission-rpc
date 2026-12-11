@@ -85,6 +85,10 @@ A first pass over your own code before upgrading::
 * ``Torrent.progress`` is rounded down, so an unfinished torrent never reports
   ``100.0``. To test for completion, use ``left_until_done == 0``.
 
+* ``Client.get_session()`` returns a snapshot: a ``Session`` no longer
+  changes when ``get_session()`` is called again. Call it again to get
+  current values.
+
 * Raw RPC dictionaries on ``Container`` subclasses (``Torrent.fields``,
   ``Session.fields``, ...) use snake_case names when talking to Transmission 4.1+
   JSON-RPC 2.0. Public properties already handle both naming schemes. Code that
