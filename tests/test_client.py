@@ -9,6 +9,7 @@ import yarl
 from typing_extensions import Literal
 
 from tests.util import ServerTooLowError, skip_on
+from transmission_rpc import DEFAULT_TIMEOUT, LOGGER, from_url
 from transmission_rpc.client import Client, ensure_location_str
 from transmission_rpc.error import TransmissionAuthError
 from transmission_rpc.types import File
@@ -60,6 +61,37 @@ def test_client_parse_url(protocol: Literal["http", "https"], username, password
         )
 
         assert client._url == u  # noqa: SLF001
+
+
+@pytest.mark.parametrize(
+    ("url", "username", "password"),
+    [
+        (
+            "http://us%40er:p%40ss%3Aw@127.0.0.1:9092/transmission/rpc",
+            "us@er",
+            "p@ss:w",
+        ),
+        (
+            "http://127.0.0.1/transmission/rpc",
+            None,
+            None,
+        ),
+    ],
+)
+def test_from_url_decodes_credentials(url, username, password):
+    with mock.patch("transmission_rpc.Client") as m:
+        from_url(url)
+
+    m.assert_called_once_with(
+        protocol="http",
+        username=username,
+        password=password,
+        host="127.0.0.1",
+        port=9092 if username else 80,
+        path="/transmission/rpc",
+        timeout=DEFAULT_TIMEOUT,
+        logger=LOGGER,
+    )
 
 
 def hash_to_magnet(h):

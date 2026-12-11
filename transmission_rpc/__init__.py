@@ -70,8 +70,8 @@ def from_url(
 
     return Client(
         protocol=protocol,  # type: ignore
-        username=u.username,
-        password=u.password,
+        username=urllib.parse.unquote(u.username) if u.username else u.username,
+        password=urllib.parse.unquote(u.password) if u.password else u.password,
         host=u.hostname or "127.0.0.1",
         port=u.port or default_port,
         path=u.path or "/transmission/rpc",
