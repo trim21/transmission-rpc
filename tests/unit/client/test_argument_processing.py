@@ -86,12 +86,12 @@ def test_add_torrent_serializes_list_arguments(mock_network: Any, success_respon
 
 def test_add_torrent_sends_url_as_filename_argument(mock_network: Any, success_response: Any) -> None:
     """
-    Verify `_try_read_torrent` logic via `Client.add_torrent` for URLs.
+    Verify URL strings are sent to the daemon as the RPC `filename` argument.
     """
     mock_network.return_value = success_response({"torrent_added": {"id": 1, "name": "n", "hash_string": "h"}})
     c = Client()
 
-    # HTTP URL -> Passed as filename (internal logic returns None, so client sends as filename)
+    # HTTP URL -> Passed as filename
     url = "http://example.com/file.torrent"
     c.add_torrent(url)
     args = mock_network.call_args[1]["json"]["params"]
@@ -159,7 +159,7 @@ def test_add_torrent_handles_various_input_types(mock_network: Any, success_resp
 
 
 def test_add_torrent_raises_on_invalid_metadata(mock_network: Any, success_response: Any) -> None:
-    """Verify `add_torrent` raises ValueError for empty metadata or unknown input types."""
+    """Verify `add_torrent` raises ValueError for empty metadata and TypeError for unknown input types."""
     mock_network.return_value = success_response({"torrent_added": {"id": 1, "name": "n", "hash_string": "h"}})
     c = Client()
 
@@ -167,11 +167,10 @@ def test_add_torrent_raises_on_invalid_metadata(mock_network: Any, success_respo
     with pytest.raises(ValueError, match="Torrent metadata is empty"):
         c.add_torrent(b"")
 
-    # Pass an unknown type to verify fallback logic
+    # Pass an unknown type
     obj = object()
-    c.add_torrent(cast("Any", obj))
-    # Should treat as filename
-    assert mock_network.call_args[1]["json"]["params"]["filename"] is obj
+    with pytest.raises(TypeError, match="torrent must be a URL str"):
+        c.add_torrent(cast("Any", obj))
 
 
 def test_add_torrent_duplicate(mock_network: Any, success_response: Any) -> None:
@@ -214,17 +213,12 @@ def test_add_torrent_labels_single_string(mock_network: Any, success_response: A
     assert args["labels"] == ["one_label"]
 
 
-def test_add_torrent_treats_string_as_filename(
-    mock_network: Any, tmp_path: pathlib.Path, success_response: Any
-) -> None:
-    """Verify add_torrent with a filename string (not URL)."""
+def test_add_torrent_treats_string_as_filename(mock_network: Any, success_response: Any) -> None:
+    """A `str` is sent to the daemon as `filename` unchanged, without URL validation."""
     mock_network.return_value = success_response({"torrent_added": {"id": 1, "name": "n", "hash_string": "h"}})
     c = Client()
-    # Pass a string that looks like a filename, not a URL
-    filename = str(tmp_path / "test.torrent")
-    c.add_torrent(filename)
+    c.add_torrent("test.torrent")
 
     args = mock_network.call_args[1]["json"]["params"]
-    # It should be treated as a filename, not metainfo
-    assert args["filename"] == filename
+    assert args["filename"] == "test.torrent"
     assert "metainfo" not in args

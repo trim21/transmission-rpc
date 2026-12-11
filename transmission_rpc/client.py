@@ -511,6 +511,10 @@ class Client:
         - bytes of torrent content
         - ``pathlib.Path`` for local torrent file, will be read and encoded as base64.
 
+        A ``str`` is sent to the daemon as the RPC ``filename`` argument unchanged, either
+        a URL or a path of the torrent file on the daemon's host. Use ``pathlib.Path`` to
+        add a local torrent file.
+
         Warnings:
             base64 string or ``file://`` protocol URL are not supported in v4.
 
@@ -574,10 +578,12 @@ class Client:
             }
         )
 
-        torrent_data = _try_read_torrent(torrent)
-        if torrent_data is None:
+        if isinstance(torrent, str):
+            if urlparse(torrent).scheme == "file":
+                raise ValueError("support for `file://` URL has been removed.")
             kwargs["filename"] = torrent
         else:
+            torrent_data = _encode_torrent(torrent)
             if not torrent_data:
                 raise ValueError("Torrent metadata is empty")
             kwargs["metainfo"] = torrent_data
@@ -1330,25 +1336,14 @@ def remove_unset_value(data: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in data.items() if value is not None}
 
 
-def _try_read_torrent(torrent: BinaryIO | str | bytes | pathlib.Path) -> str | None:
-    """
-    if torrent should be encoded with base64, return a non-None value.
-    """
-    # torrent is a str, may be a url
-    if isinstance(torrent, str):
-        parsed_uri = urlparse(torrent)
-        # torrent starts with file, read from local disk and encode it to base64 url.
-        if parsed_uri.scheme in ["https", "http", "magnet"]:
-            return None
-
-        if parsed_uri.scheme in ["file"]:
-            raise ValueError("support for `file://` URL has been removed.")
-    elif isinstance(torrent, pathlib.Path):
+def _encode_torrent(torrent: BinaryIO | bytes | pathlib.Path) -> str:
+    """Read torrent content and encode it as base64 for the RPC ``metainfo`` argument."""
+    if isinstance(torrent, pathlib.Path):
         return base64.b64encode(torrent.read_bytes()).decode("utf-8")
-    elif isinstance(torrent, bytes):
+    if isinstance(torrent, bytes):
         return base64.b64encode(torrent).decode("utf-8")
-    # maybe a file, try read content and encode it.
-    elif hasattr(torrent, "read"):
+    if hasattr(torrent, "read"):
         return base64.b64encode(torrent.read()).decode("utf-8")
-
-    return None
+    raise TypeError(
+        f"unsupported torrent {torrent!r}: torrent must be a URL str, bytes, a binary file-like object or pathlib.Path"
+    )
