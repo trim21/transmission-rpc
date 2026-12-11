@@ -286,9 +286,11 @@ class Client:
                     json=query,
                     timeout=timeout,
                 )
+            except urllib3.exceptions.NewConnectionError as e:
+                raise TransmissionConnectError(f"can't connect to transmission daemon: {e!s}") from e
             except urllib3.exceptions.TimeoutError as e:
                 raise TransmissionTimeoutError("timeout when connection to transmission daemon") from e
-            except urllib3.exceptions.ConnectionError as e:
+            except (urllib3.exceptions.ConnectionError, urllib3.exceptions.SSLError) as e:
                 raise TransmissionConnectError(f"can't connect to transmission daemon: {e!s}") from e
 
             self.logger.debug(r.data)
