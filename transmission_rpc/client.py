@@ -230,8 +230,10 @@ class Client:
             if _header_session_id in r.headers:
                 self.__session_id = r.headers["x-transmission-session-id"]
 
-            if r.status_code != 409:
+            if r.status_code == 200:
                 return r.text
+            if r.status_code != 409:  # not from Transmission, e.g. a proxy rejecting a large body
+                raise TransmissionError(f"HTTP {r.status_code} {r.reason}", original=r)
 
     def _request(
         self,
