@@ -133,20 +133,22 @@ class PortTestResult(Container):
 
 class BitMap:
     __value: bytes
-    __slots__ = ("__value",)
+    __piece_count: int
+    __slots__ = ("__piece_count", "__value")
 
-    def __init__(self, b: bytes):
+    def __init__(self, b: bytes, piece_count: int):
         self.__value = b
+        self.__piece_count = piece_count
 
     def get(self, index: int) -> bool:
         """
         Args:
             index: piece index
         Returns:
-            this method always return a bool, even index overflow piece count of torrent.
-            This is because there is no reliable way to know piece count only based on `torrent.pieces`.
+            whether the piece at ``index`` has been downloaded.
+        Raises:
+            IndexError: if ``index`` is not in ``range(piece_count)``.
         """
-        try:
-            return bool(self.__value[index // 8] & (1 << (7 - (index % 8))))
-        except IndexError:
-            return False
+        if not 0 <= index < self.__piece_count:
+            raise IndexError(f"piece index out of range: {index}")
+        return bool(self.__value[index // 8] & (1 << (7 - (index % 8))))

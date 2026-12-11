@@ -99,6 +99,17 @@ def test_get_torrents_with_arguments(mock_network: Any, success_response: Any) -
     assert "hash_string" in sent_args  # Added by the logic
 
 
+def test_get_torrents_with_pieces_arguments(mock_network: Any, success_response: Any) -> None:
+    """Verify that requesting `pieces` also fetches `piece_count` for `BitMap` validation."""
+    mock_network.side_effect = [success_response(), success_response({"torrents": []})]
+    c = Client()
+    c.get_torrents(arguments=["pieces"])
+
+    sent_args = mock_network.call_args[1]["json"]["params"]["fields"]
+    assert "pieces" in sent_args
+    assert "piece_count" in sent_args
+
+
 def test_change_torrent_warnings_v1_protocol(mock_network: Any, legacy_response: Any) -> None:
     """Verify warnings are issued when using `change_torrent` features not supported by the current server version."""
     # Mock a pre-4.1.0 server: the initial JSON-RPC probe falls back to legacy

@@ -74,7 +74,8 @@ A first pass over your own code before upgrading::
 
 * ``Torrent.pieces`` returns ``BitMap`` instead of a base64 string. It only
   implements ``get(index) -> bool``, so iterate
-  ``range(torrent.piece_count)`` when the whole bitfield is needed.
+  ``range(torrent.piece_count)`` when the whole bitfield is needed. An index
+  outside ``range(torrent.piece_count)`` raises ``IndexError``.
 
 * ``Torrent.tracker_list`` preserves tracker tiers as ``list[list[str]]``
   instead of a flat ``list[str]``. Flatten the result when tier information is

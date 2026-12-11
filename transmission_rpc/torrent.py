@@ -718,7 +718,7 @@ class Torrent(Container):
 
     @cached_property
     def pieces(self) -> BitMap:
-        return BitMap(base64.b64decode(self._get_field("pieces").encode()))
+        return BitMap(base64.b64decode(self._get_field("pieces").encode()), self.piece_count)
 
     @property
     def piece_count(self) -> int:
