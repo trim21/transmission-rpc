@@ -183,7 +183,9 @@ class Client:
             raise TypeError(f"unsupported value {timeout!r}, only Timeout/float/int are supported")
 
         if username or password:
-            self.__auth_headers = make_headers(basic_auth=f"{username}:{password}", user_agent=__USER_AGENT__)
+            self.__auth_headers = make_headers(
+                basic_auth=f"{username or ''}:{password or ''}", user_agent=__USER_AGENT__
+            )
         else:
             self.__auth_headers = make_headers(user_agent=__USER_AGENT__)
 

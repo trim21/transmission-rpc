@@ -162,6 +162,22 @@ def test_client_init_no_auth(success_response: Any) -> None:
             assert "basic_auth" not in call.kwargs or call.kwargs["basic_auth"] is None
 
 
+@pytest.mark.parametrize(
+    ("username", "password", "basic_auth"),
+    [("admin", None, "admin:"), (None, "secret", ":secret")],
+)
+def test_client_init_partial_auth(success_response: Any, username: Any, password: Any, basic_auth: str) -> None:
+    """Verify that a missing username or password is sent empty, not as 'None'."""
+    with (
+        mock.patch("transmission_rpc.client.make_headers", wraps=urllib3.util.make_headers) as mock_make,
+        mock.patch("transmission_rpc.client.urllib3.HTTPConnectionPool") as mock_pool,
+    ):
+        mock_pool.return_value.request.return_value = success_response()
+        Client(username=username, password=password)
+
+    mock_make.assert_called_once_with(basic_auth=basic_auth, user_agent=mock.ANY)
+
+
 def test_client_init_timeout_parsing() -> None:
     """
     Verify that initializing Client with different timeout types (float, int, Timeout object, None)
