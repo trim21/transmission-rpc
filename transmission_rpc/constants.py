@@ -79,6 +79,7 @@ TORRENT_GET_ARGS: dict[str, Args] = {
         description="Number of connected peers that have each piece; -1 if the client has the piece.",
     ),
     "bandwidth_priority": Args(Type.number, 5, description="Bandwidth priority. Low (-1), Normal (0) or High (1)."),
+    "bytes_completed": Args(Type.array, 18, description="Completed bytes of each file."),
     "comment": Args(Type.string, 1, description="Torrent comment."),
     "corrupt_ever": Args(Type.number, 1, description="Number of bytes of corrupt data downloaded."),
     "creator": Args(Type.string, 1, description="Torrent creator."),
