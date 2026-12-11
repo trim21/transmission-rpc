@@ -966,7 +966,7 @@ class Client:
         blocklist_url: str | None = None,
         cache_size_mib: int | None = None,
         dht_enabled: bool | None = None,
-        default_trackers: Iterable[str] | None = None,
+        default_trackers: Iterable[Iterable[str]] | None = None,
         download_dir: str | None = None,
         download_queue_enabled: bool | None = None,
         download_queue_size: int | None = None,
@@ -1034,7 +1034,7 @@ class Client:
             cache_size_mib:
                 The maximum size of the disk cache in MB
             default_trackers:
-                list of default trackers to use on public torrents.
+                default trackers to use on public torrents, as tracker tiers like ``tracker_list``.
             dht_enabled:
                 Enables DHT.
             download_dir:
@@ -1184,7 +1184,7 @@ class Client:
                 "script_torrent_done_seeding_filename": script_torrent_done_seeding_filename,
                 "script_torrent_done_seeding_enabled": script_torrent_done_seeding_enabled,
                 "script_torrent_added_enabled": script_torrent_added_enabled,
-                "default_trackers": "\n".join(default_trackers) if default_trackers is not None else None,
+                "default_trackers": None if default_trackers is None else serialize_tracker_list(default_trackers),
             }
         )
 

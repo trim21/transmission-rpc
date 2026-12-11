@@ -82,6 +82,11 @@ A first pass over your own code before upgrading::
 
       [url for tier in torrent.tracker_list for url in tier]
 
+  ``Session.default_trackers`` and ``Client.set_session(default_trackers=...)``
+  use the same tiered ``list[list[str]]``. v7 sent a flat list as one tier,
+  which is ``[urls]``; use ``[[url] for url in urls]`` to announce to every
+  tracker.
+
 * ``Torrent.progress`` is rounded down, so an unfinished torrent never reports
   ``100.0``. To test for completion, use ``left_until_done == 0``.
 

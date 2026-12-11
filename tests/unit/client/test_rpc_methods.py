@@ -195,8 +195,11 @@ def test_set_session_default_trackers(mock_network: Any, legacy_response: Any) -
     c = Client()
 
     with mock.patch.object(c.logger, "warning") as mock_warn:
-        c.set_session(default_trackers=["http://tracker.com"])
+        c.set_session(default_trackers=[["http://t1.com", "http://t2.com"], ["http://t3.com"]])
         mock_warn.assert_called()
+
+    sent = mock_network.call_args[1]["json"]["arguments"]["default-trackers"]
+    assert sent == "http://t1.com\nhttp://t2.com\n\nhttp://t3.com"
 
 
 def test_set_group_warning(mock_network: Any, legacy_response: Any) -> None:
