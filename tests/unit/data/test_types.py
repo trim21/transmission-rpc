@@ -1,3 +1,5 @@
+import pytest
+
 from tests.util import check_properties
 from transmission_rpc.constants import TORRENT_GET_ARGS, Args, Type, get_torrent_arguments
 from transmission_rpc.error import TransmissionError
@@ -75,11 +77,20 @@ def test_bitmap() -> None:
     # 0xAA = 170.
     # 10101010
     # 0: True, 1: False, 2: True, 3: False...
-    b = BitMap(b"\xaa")
+    b = BitMap(b"\xaa", 8)
     assert b.get(0) is True
     assert b.get(1) is False
     assert b.get(7) is False
-    assert b.get(8) is False  # out of bounds
+    with pytest.raises(IndexError):
+        b.get(8)
+    with pytest.raises(IndexError):
+        b.get(-1)
+
+    # piece_count, not the byte length, defines the valid range.
+    padding = BitMap(b"\xaa", 4)
+    assert padding.get(3) is False
+    with pytest.raises(IndexError):
+        padding.get(4)
 
 
 def test_args_repr_str() -> None:

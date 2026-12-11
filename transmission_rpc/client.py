@@ -56,6 +56,15 @@ _TLS_CERT_FILE_DEFAULT = os.getenv("TRANSMISSION_RPC_PY_CERT_FILE")
 _TLS_VERIFY_DEFAULT = os.getenv("TRANSMISSION_RPC_PY_DISABLE_TLS_VERIFY") != "1"
 
 
+def _torrent_get_fields(arguments: Iterable[str] | None, default: list[str]) -> list[str]:
+    if not arguments:
+        return default
+    fields = set(arguments) | {"id", "hash_string"}
+    if "pieces" in fields:
+        fields.add("piece_count")
+    return list(fields)
+
+
 class ResponseData(TypedDict, total=False):
     """Transmission RPC response, either JSON-RPC 2.0 or the legacy format."""
 
@@ -183,7 +192,9 @@ class Client:
             raise TypeError(f"unsupported value {timeout!r}, only Timeout/float/int are supported")
 
         if username or password:
-            self.__auth_headers = make_headers(basic_auth=f"{username}:{password}", user_agent=__USER_AGENT__)
+            self.__auth_headers = make_headers(
+                basic_auth=f"{username or ''}:{password or ''}", user_agent=__USER_AGENT__
+            )
         else:
             self.__auth_headers = make_headers(user_agent=__USER_AGENT__)
 
@@ -659,10 +670,7 @@ class Client:
         Raises:
             KeyError: torrent with given ``torrent_id`` not found
         """
-        if arguments:
-            arguments = list(set(arguments) | {"id", "hash_string"})
-        else:
-            arguments = self.__torrent_get_arguments
+        arguments = _torrent_get_fields(arguments, self.__torrent_get_arguments)
         torrent_id = _parse_torrent_id(torrent_id)
 
         result = self._request(
@@ -689,10 +697,7 @@ class Client:
 
         Returns a list of Torrent object.
         """
-        if arguments:
-            arguments = list(set(arguments) | {"id", "hash_string"})
-        else:
-            arguments = self.__torrent_get_arguments
+        arguments = _torrent_get_fields(arguments, self.__torrent_get_arguments)
         return [
             Torrent(fields=x)
             for x in self._request(RpcMethod.TorrentGet, {"fields": arguments}, ids, timeout=timeout)["torrents"]
@@ -709,10 +714,7 @@ class Client:
             active_torrents, removed_torrents
                 list of recently active torrents and list of torrent-id of recently-removed torrents.
         """
-        if arguments:
-            arguments = list(set(arguments) | {"id", "hash_string"})
-        else:
-            arguments = self.__torrent_get_arguments
+        arguments = _torrent_get_fields(arguments, self.__torrent_get_arguments)
 
         result = self._request(RpcMethod.TorrentGet, {"fields": arguments}, "recently_active", timeout=timeout)
 
@@ -966,7 +968,7 @@ class Client:
         blocklist_url: str | None = None,
         cache_size_mib: int | None = None,
         dht_enabled: bool | None = None,
-        default_trackers: Iterable[str] | None = None,
+        default_trackers: Iterable[Iterable[str]] | None = None,
         download_dir: str | None = None,
         download_queue_enabled: bool | None = None,
         download_queue_size: int | None = None,
@@ -1034,7 +1036,7 @@ class Client:
             cache_size_mib:
                 The maximum size of the disk cache in MB
             default_trackers:
-                list of default trackers to use on public torrents.
+                default trackers to use on public torrents, as tracker tiers like ``tracker_list``.
             dht_enabled:
                 Enables DHT.
             download_dir:
@@ -1184,7 +1186,7 @@ class Client:
                 "script_torrent_done_seeding_filename": script_torrent_done_seeding_filename,
                 "script_torrent_done_seeding_enabled": script_torrent_done_seeding_enabled,
                 "script_torrent_added_enabled": script_torrent_added_enabled,
-                "default_trackers": "\n".join(default_trackers) if default_trackers is not None else None,
+                "default_trackers": None if default_trackers is None else serialize_tracker_list(default_trackers),
             }
         )
 
