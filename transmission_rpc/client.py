@@ -845,7 +845,8 @@ class Client:
                 "seed_ratio_mode": seed_ratio_mode,
                 "tracker_add": tracker_add,
                 "tracker_remove": tracker_remove,
-                "tracker_replace": tracker_replace,
+                # the daemon expects a flat [id, url, id, url, ...] list
+                "tracker_replace": None if tracker_replace is None else [x for pair in tracker_replace for x in pair],
                 "labels": list_or_none(_single_str_as_list(labels)),
                 "tracker_list": None if tracker_list is None else serialize_tracker_list(tracker_list),
                 "group": group,
