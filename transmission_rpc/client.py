@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import copy
 import importlib.metadata
 import json
 import logging
@@ -950,7 +951,7 @@ class Client:
 
         self._request(RpcMethod.SessionGet, timeout=timeout, arguments=data)
         self._update_rpc_version()
-        return Session(fields=dict(self.__raw_session))
+        return Session(fields=copy.deepcopy(self.__raw_session))
 
     def set_session(
         self,
