@@ -1,5 +1,6 @@
 import base64
 import json
+import logging
 import pathlib
 import time
 from typing import Any, cast
@@ -13,6 +14,7 @@ from typing_extensions import Literal
 from tests.util import ServerTooLowError, skip_on
 from transmission_rpc import DEFAULT_TIMEOUT, LOGGER, from_url
 from transmission_rpc.client import Client, ensure_location_str
+from transmission_rpc.constants import RpcMethod
 from transmission_rpc.error import TransmissionAuthError, TransmissionError
 from transmission_rpc.types import File
 from transmission_rpc.utils import _encode_torrent
@@ -347,9 +349,55 @@ def test_real_torrent_get_files(tr_client: Client):
     [401, 403],
 )
 def test_raise_unauthorized(status_code):
-    m = mock.Mock(return_value=mock.Mock(status_code=status_code))
+    response = mock.Mock(status_code=status_code)
+    response.request.headers = {}
+    m = mock.Mock(return_value=response)
     with mock.patch("requests.Session.post", m), pytest.raises(TransmissionAuthError):
         Client()
+
+
+def test_http_query_does_not_log_credentials():
+    logger = mock.Mock(spec=logging.Logger)
+    response = mock.Mock(status_code=200, text="{}", headers={})
+    with mock.patch("transmission_rpc.client.Client.get_session"), mock.patch(
+        "requests.Session.post", return_value=response
+    ):
+        client = Client(username="user1", password="secret2", logger=logger)  # noqa: S106
+        client._http_query({})  # noqa: SLF001
+
+    logged = repr(logger.debug.call_args_list)
+    assert "user1" not in logged
+    assert "secret2" not in logged
+
+
+def test_http_query_does_not_log_authorization_header():
+    logger = mock.Mock(spec=logging.Logger)
+    response = mock.Mock(status_code=401, text="", headers={})
+    response.request.headers = {"Authorization": "Basic dXNlcjpwYXNz"}
+    with mock.patch("transmission_rpc.client.Client.get_session"), mock.patch(
+        "requests.Session.post", return_value=response
+    ):
+        client = Client(username="user1", password="secret2", logger=logger)  # noqa: S106
+        with pytest.raises(TransmissionAuthError):
+            client._http_query({})  # noqa: SLF001
+
+    logged = repr(logger.debug.call_args_list)
+    assert "dXNlcjpwYXNz" not in logged
+    assert "******" in logged
+
+
+def test_request_does_not_log_request_on_invalid_json():
+    logger = mock.Mock(spec=logging.Logger)
+    response = mock.Mock(status_code=200, text="not json", headers={})
+    with mock.patch("transmission_rpc.client.Client.get_session"), mock.patch(
+        "requests.Session.post", return_value=response
+    ):
+        client = Client(logger=logger)
+        with pytest.raises(TransmissionError, match="failed to parse response"):
+            client._request(RpcMethod.TorrentGet, {"cookies": "secret-cookie"})  # noqa: SLF001
+
+    logger.exception.assert_called_once_with("failed to parse response as json")
+    assert "secret-cookie" not in repr(logger.exception.call_args_list)
 
 
 def test_http_error_status():

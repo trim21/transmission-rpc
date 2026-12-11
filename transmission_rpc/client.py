@@ -120,6 +120,7 @@ class Client:
 
         url = f"{protocol}://{auth}{host}:{port}{path}"
         self._url = str(url)
+        self._log_url = f"{protocol}://{host}:{port}{path}"
         self.__raw_session: dict[str, Any] = {}
         self.__session_id = "0"
         self.__server_version: str = "(unknown)"
@@ -202,7 +203,7 @@ class Client:
                 raise TransmissionError("too much request, try enable logger to see what happened")
             self.logger.debug(
                 {
-                    "url": self._url,
+                    "url": self._log_url,
                     "headers": self._http_header,
                     "data": query,
                     "timeout": timeout,
@@ -224,7 +225,10 @@ class Client:
 
             self.logger.debug(r.text)
             if r.status_code in {401, 403}:
-                self.logger.debug(r.request.headers)
+                log_headers = r.request.headers.copy()
+                if "Authorization" in log_headers:
+                    log_headers["Authorization"] = "******"
+                self.logger.debug({"status": r.status_code, "headers": log_headers})
                 raise TransmissionAuthError("transmission daemon require auth", original=r)
 
             if _header_session_id in r.headers:
@@ -271,9 +275,7 @@ class Client:
         try:
             data: ResponseData = json.loads(http_data)
         except json.JSONDecodeError as error:
-            self.logger.exception("Error:")
-            self.logger.exception('Request: "%s"', query)
-            self.logger.exception('HTTP data: "%s"', http_data)
+            self.logger.exception("failed to parse response as json")
             raise TransmissionError(
                 "failed to parse response as json", method=method, argument=arguments, raw_response=http_data
             ) from error
