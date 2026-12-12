@@ -110,6 +110,58 @@ def test_get_torrents_with_pieces_arguments(mock_network: Any, success_response:
     assert "piece_count" in sent_args
 
 
+@pytest.mark.parametrize(
+    ("total_size", "size_when_done", "left_until_done", "desired_available", "expected"),
+    [
+        # first of two 100-byte files wanted, 10 bytes in a partly downloaded piece, a seeder connected
+        (200, 100, 90, 90, 100.0),
+        # peers have only part of the missing data: (10 + 40) / 100
+        (200, 100, 90, 40, 50.0),
+        # nothing downloaded, no peers
+        (200, 100, 100, 0, 0.0),
+        # a quarter downloaded, no peers (or the torrent is stopped)
+        (200, 100, 75, 0, 25.0),
+        # half downloaded, peers have the other half
+        (200, 100, 50, 50, 100.0),
+        # wanted data complete
+        (200, 100, 0, 0, 100.0),
+        # all files wanted: same result as before the fix
+        (100, 100, 90, 90, 100.0),
+        # unselected file already downloaded counts in size_when_done: (100 + 0) / 200
+        (200, 200, 100, 0, 50.0),
+        # magnet without metadata
+        (0, 0, 0, 0, 0.0),
+    ],
+)
+def test_get_torrent_available(
+    mock_network: Any,
+    success_response: Any,
+    total_size: int,
+    size_when_done: int,
+    left_until_done: int,
+    desired_available: int,
+    expected: float,
+) -> None:
+    """Verify `Torrent.available` is `(size_when_done - left_until_done + desired_available) / size_when_done`.
+
+    `size_when_done - left_until_done` already includes `have_unchecked`, so it must not be added again,
+    and unselected files that weren't downloaded (`total_size`) must not count.
+    """
+    torrent = {
+        "id": 1,
+        "hash_string": "a" * 40,
+        "total_size": total_size,
+        "size_when_done": size_when_done,
+        "left_until_done": left_until_done,
+        "have_valid": 0,
+        "have_unchecked": size_when_done - left_until_done,
+        "desired_available": desired_available,
+    }
+    mock_network.side_effect = [success_response(), success_response({"torrents": [torrent]})]
+
+    assert Client().get_torrent(1).available == expected
+
+
 def test_change_torrent_warnings_v1_protocol(mock_network: Any, legacy_response: Any) -> None:
     """Verify warnings are issued when using `change_torrent` features not supported by the current server version."""
     # Mock a pre-4.1.0 server: the initial JSON-RPC probe falls back to legacy
