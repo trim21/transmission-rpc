@@ -1018,7 +1018,7 @@ class Client:
         Set session parameters.
 
         Parameters:
-            timeout
+            timeout:
                 request timeout
             alt_speed_down:
                 max global download speed (KBps)

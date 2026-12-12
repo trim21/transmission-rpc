@@ -530,9 +530,10 @@ class Torrent(Container):
         If downloading, estimated the ``timedelta`` left until the torrent is done.
         If seeding, estimated the ``timedelta`` left until seed ratio is reached.
 
-        raw `eta` maybe negative:
-        - `-1` for ETA Not Available.
-        - `-2` for ETA Unknown.
+        ``None`` if the raw ``eta`` is negative:
+
+        - ``-1`` for ETA Not Available.
+        - ``-2`` for ETA Unknown.
 
         https://github.com/transmission/transmission/blob/3.00/libtransmission/transmission.h#L1748-L1749
         """
@@ -544,7 +545,7 @@ class Torrent(Container):
 
     @property
     def eta_idle(self) -> timedelta | None:
-        """If seeding, number of seconds left until the idle time limit is reached."""
+        """If seeding, the ``timedelta`` left until the idle time limit is reached, or ``None`` if not available."""
         v = self._get_field("eta_idle")
         if v >= 0:
             return timedelta(seconds=v)
@@ -818,11 +819,9 @@ class Torrent(Container):
     @property
     def torrent_file(self) -> str:
         """
-        torrent file location on transmission server
+        torrent file location on transmission server, for example::
 
-        Examples
-        --------
-        /var/lib/transmission-daemon/.config/transmission-daemon/torrents/00000000000000000000000000.torrent
+            /var/lib/transmission-daemon/.config/transmission-daemon/torrents/00000000000000000000000000.torrent
         """
         return self._get_field("torrent_file")
 
@@ -882,7 +881,9 @@ class Torrent(Container):
 
         .. code-block:: python
 
-            torrent = Torrent()
+            from transmission_rpc import Client
+
+            torrent = Client().get_torrent(1)
             torrent.status.downloading
             torrent.status == 'downloading'
 
