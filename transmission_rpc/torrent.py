@@ -570,7 +570,7 @@ class Torrent(Container):
 
             from transmission_rpc import Client
 
-            torrent = Client().get_torrent(0)
+            torrent = Client().get_torrent(1)
 
             for file in torrent.get_files():
                 print(file.id)

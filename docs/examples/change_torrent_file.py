@@ -2,7 +2,7 @@ from transmission_rpc import Client
 
 client = Client()
 
-t = client.get_torrent(0)
+t = client.get_torrent(1)
 
 client.change_torrent(
     t.hash_string,
