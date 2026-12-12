@@ -16,23 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-<<<<<<< HEAD
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-
-      - run: pipx run flit publish
-        env:
-          FLIT_USERNAME: '__token__'
-          FLIT_PASSWORD: ${{ secrets.PYPI_TOKEN }}
-=======
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
       - run: uv build
       - run: uv publish
->>>>>>> d7ee1aa (ci: switch release workflow to uv with trusted publishing (#694))
 
       - name: Get Previous Tag
         id: tag
