@@ -110,7 +110,7 @@ class Session(Container):
 
         current = session.download_dir
 
-    https://github.com/transmission/transmission/blob/main/docs/rpc-spec.md#41-session-arguments
+    https://github.com/transmission/transmission/blob/main/docs/rpc-spec.md#41-session-parameters
 
     Warnings:
         setter on session's properties has been removed, please use :py:meth:`Client.set_session` instead

@@ -96,7 +96,7 @@ class Status(str, enum.Enum):
 
 class Peer(Container):
     """
-    type for :py:meth:`Torrent.peers`
+    type for :py:attr:`Torrent.peers`
     """
 
     @property
@@ -178,7 +178,7 @@ class Peer(Container):
 
 class PeersFrom(Container):
     """
-    type for :py:meth:`Torrent.peersFrom`
+    type for :py:attr:`Torrent.peers_from`
     """
 
     @property
@@ -212,7 +212,7 @@ class PeersFrom(Container):
 
 class FileStat(Container):
     """
-    type for :py:meth:`Torrent.file_stats`
+    type for :py:attr:`Torrent.file_stats`
     """
 
     @property
