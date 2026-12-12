@@ -140,6 +140,23 @@ def test_change_torrent_no_args(mock_network: Any, success_response: Any) -> Non
         c.change_torrent(ids=1)
 
 
+def test_change_torrent_flattens_tracker_replace(
+    mock_network: Any, success_response: Any, legacy_response: Any
+) -> None:
+    """Verify that `tracker_replace` pairs are sent as the flat [id, url, ...] list the daemon expects."""
+    pairs = [(0, "https://a.example/announce"), (2, "https://b.example/announce")]
+    flat = [0, "https://a.example/announce", 2, "https://b.example/announce"]
+
+    mock_network.side_effect = [success_response(), success_response()]
+    Client().change_torrent(1, tracker_replace=iter(pairs))
+    assert mock_network.call_args[1]["json"]["params"]["tracker_replace"] == flat
+
+    mock_network.reset_mock()
+    mock_network.side_effect = [legacy_response(), legacy_response(), legacy_response()]
+    Client().change_torrent(1, tracker_replace=pairs)
+    assert mock_network.call_args[1]["json"]["arguments"]["trackerReplace"] == flat
+
+
 def test_change_torrent_round_trips_tracker_tiers(mock_network: Any, success_response: Any) -> None:
     mock_network.side_effect = [success_response(), success_response()]
     client = Client()
