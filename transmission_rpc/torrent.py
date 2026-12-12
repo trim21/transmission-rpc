@@ -775,11 +775,11 @@ class Torrent(Container):
     @property
     def seed_idle_mode(self) -> IdleMode:
         """
-        Seed idle mode as string. Can be one of 'global', 'single' or 'unlimited'.
+        Seed idle mode as :py:class:`transmission_rpc.IdleMode`.
 
-         * global, use session seed idle limit.
-         * single, use torrent seed idle limit. See seed_idle_limit.
-         * unlimited, no seed idle limit.
+         * ``Global``, use session seed idle limit.
+         * ``Single``, use torrent seed idle limit. See seed_idle_limit.
+         * ``Unlimited``, no seed idle limit.
         """
         return IdleMode(self._get_field("seed_idle_mode"))
 
@@ -990,8 +990,8 @@ class Torrent(Container):
     @property
     def priority(self) -> Priority:
         """
-        Bandwidth priority as string.
-        Can be one of 'low', 'normal', 'high'. This is a mutator.
+        Bandwidth priority as :py:class:`transmission_rpc.Priority`.
+        Can be one of ``Low``, ``Normal``, ``High``. This is a mutator.
         """
 
         return Priority(self._get_field("bandwidth_priority"))
@@ -1008,11 +1008,11 @@ class Torrent(Container):
     @property
     def seed_ratio_mode(self) -> RatioLimitMode:
         """
-        Seed ratio mode as string. Can be one of 'global', 'single' or 'unlimited'.
+        Seed ratio mode as :py:class:`transmission_rpc.RatioLimitMode`.
 
-         * global, use session seed ratio limit.
-         * single, use torrent seed ratio limit. See seed_ratio_limit.
-         * unlimited, no seed ratio limit.
+         * ``Global``, use session seed ratio limit.
+         * ``Single``, use torrent seed ratio limit. See seed_ratio_limit.
+         * ``Unlimited``, no seed ratio limit.
         """
         return RatioLimitMode(self._get_field("seed_ratio_mode"))
 
