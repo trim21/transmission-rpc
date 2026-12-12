@@ -991,7 +991,7 @@ class Torrent(Container):
     def priority(self) -> Priority:
         """
         Bandwidth priority as :py:class:`transmission_rpc.Priority`.
-        Can be one of ``Low``, ``Normal``, ``High``. This is a mutator.
+        Can be one of ``Low``, ``Normal``, ``High``.
         """
 
         return Priority(self._get_field("bandwidth_priority"))
@@ -1000,7 +1000,6 @@ class Torrent(Container):
     def seed_ratio_limit(self) -> float:
         """
         Torrent seed ratio limit as float. Also see seed_ratio_mode.
-        This is a mutator.
         """
 
         return float(self._get_field("seed_ratio_limit"))
