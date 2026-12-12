@@ -1350,5 +1350,5 @@ def _encode_torrent(torrent: BinaryIO | bytes | pathlib.Path) -> str:
     if hasattr(torrent, "read"):
         return base64.b64encode(torrent.read()).decode("utf-8")
     raise TypeError(
-        f"unsupported torrent {torrent!r}: torrent must be a URL str, bytes, a binary file-like object or pathlib.Path"
+        f"unsupported torrent {torrent!r}: torrent must be a str (URL or path on the daemon host), bytes, a binary file-like object or pathlib.Path"
     )
