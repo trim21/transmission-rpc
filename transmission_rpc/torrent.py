@@ -220,7 +220,7 @@ class FileStat(Container):
         return self._get_field("bytes_completed")
 
     @property
-    def wanted(self) -> int:
+    def wanted(self) -> bool:
         return self._get_field("wanted")
 
     @property
@@ -844,7 +844,12 @@ class Torrent(Container):
 
     @property
     def wanted(self) -> list[int]:
-        """if files are wanted, sorted by file index. 1 for wanted 0 for unwanted"""
+        """
+        if files are wanted, sorted by file index.
+
+        Values are ``1``/``0`` before Transmission 4.1 (except 4.0.0 and 4.0.1),
+        and ``True``/``False`` since 4.1. Both work as booleans.
+        """
         return self._get_field("wanted")
 
     @property
