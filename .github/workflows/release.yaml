@@ -9,19 +9,19 @@ jobs:
   release:
     runs-on: ubuntu-26.04
 
+    permissions:
+      id-token: write
+      contents: write
+
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: "3.x"
+          enable-cache: true
 
-      - run: pipx run build
-
-      - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          password: ${{ secrets.PYPI_TOKEN }}
-          attestations: false
+      - run: uv build
+      - run: uv publish
 
       - name: Get Previous Tag
         id: tag
