@@ -754,7 +754,6 @@ class Client:
                 "files-wanted": list_or_none(files_wanted),
                 "honorsSessionLimits": honors_session_limits,
                 "location": location,
-<<<<<<< HEAD
                 "peer-limit": peer_limit,
                 "priority-high": list_or_none(priority_high),
                 "priority-low": list_or_none(priority_low),
@@ -766,22 +765,8 @@ class Client:
                 "seedRatioMode": seed_ratio_mode,
                 "trackerAdd": tracker_add,
                 "trackerRemove": tracker_remove,
-                "trackerReplace": tracker_replace,
-=======
-                "peer_limit": peer_limit,
-                "priority_high": list_or_none(priority_high),
-                "priority_low": list_or_none(priority_low),
-                "priority_normal": list_or_none(priority_normal),
-                "queue_position": queue_position,
-                "seed_idle_limit": seed_idle_limit,
-                "seed_idle_mode": seed_idle_mode,
-                "seed_ratio_limit": seed_ratio_limit,
-                "seed_ratio_mode": seed_ratio_mode,
-                "tracker_add": tracker_add,
-                "tracker_remove": tracker_remove,
                 # the daemon expects a flat [id, url, id, url, ...] list
-                "tracker_replace": None if tracker_replace is None else [x for pair in tracker_replace for x in pair],
->>>>>>> eb4cf7d (fix(client): send tracker_replace as a flat list (#689))
+                "trackerReplace": None if tracker_replace is None else [x for pair in tracker_replace for x in pair],
                 "labels": list_or_none(_single_str_as_list(labels)),
                 "trackerList": None if tracker_list is None else "\n\n".join("\n".join(tier) for tier in tracker_list),
                 "group": group,
