@@ -1,5 +1,4 @@
-import pathlib
-import urllib.request
+import requests
 
 from transmission_rpc import Client
 
@@ -21,15 +20,13 @@ c.add_torrent(torrent_url)
 c = Client(username="trim21", password="123456")
 
 torrent_url = "https://github.com/trim21/transmission-rpc/raw/v4.1.0/tests/fixtures/iso.torrent"
-with urllib.request.urlopen(torrent_url) as r:
-    content = r.read()
+r = requests.get(torrent_url)
 
 # client will base64 the torrent content for you.
-c.add_torrent(content)
+c.add_torrent(r.content)
 
 # or use a file-like object
-with open("iso.torrent", "rb") as f:
+with open("a", "wb") as f:
+    f.write(r.content)
+with open("a", "rb") as f:
     c.add_torrent(f)
-
-# or a pathlib.Path, the client will read the local file
-c.add_torrent(pathlib.Path("iso.torrent"))
