@@ -1581,7 +1581,7 @@ wheels = [
 
 [[package]]
 name = "transmission-rpc"
-version = "8.0.0a5"
+version = "8.0.0a6"
 source = { editable = "." }
 dependencies = [
     { name = "certifi" },
