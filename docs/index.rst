@@ -36,7 +36,7 @@ Set Upload/Download Speed Limit
 Arguments
 -------------------
 
-Each method has it own arguments.
+Each method has its own arguments.
 You can pass arguments as kwargs when you call methods.
 
 Use snake_case names, as in Transmission 4.1+ RPC,

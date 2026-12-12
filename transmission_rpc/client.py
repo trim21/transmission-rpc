@@ -761,7 +761,7 @@ class Client:
 
         Parameters:
             ids: torrent(s) to change.
-            timeout: requesst timeout.
+            timeout: request timeout.
             honors_session_limits: true if session upload limits are honored.
             location: new location of the torrent's content
             peer_limit: maximum number of peers
@@ -1090,7 +1090,7 @@ class Client:
             seed_ratio_limit:
                 Seed ratio limit. 1.0 means 1:1 download and upload ratio.
             seed_ratio_limited:
-                Enables seed ration limit.
+                Enables seed ratio limit.
             speed_limit_down:
                 Download speed limit (in KBps).
             speed_limit_down_enabled:

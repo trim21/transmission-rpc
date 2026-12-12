@@ -59,7 +59,7 @@ class File(NamedTuple):
     """if selected for download"""
 
     id: int
-    """id of the file of this torrent, not should not be used outside the torrent scope"""
+    """id of the file of this torrent, should not be used outside the torrent scope"""
 
     begin_piece: int | None = None
     """added in Transmission 4.1.0 rpc-version-semver 6.0.0, rpc-version 18"""

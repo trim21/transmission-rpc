@@ -668,7 +668,7 @@ class Torrent(Container):
         """
         How much of the metadata the torrent has.
         For torrents added from a torrent this will always be 1.
-        For magnet links, this number will from from 0 to 1 as the metadata is downloaded.
+        For magnet links, this number will go from 0 to 1 as the metadata is downloaded.
         Range is [0..1]
         """
         return float(self._get_field("metadata_percent_complete"))
@@ -875,7 +875,7 @@ class Torrent(Container):
         """
         Returns the torrent status. Is either one of 'check pending', 'checking',
         'downloading', 'download pending', 'seeding', 'seed pending' or 'stopped'.
-        The first two is related to verification.
+        The first two are related to verification.
 
         Examples:
 
