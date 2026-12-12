@@ -776,10 +776,10 @@ class Client:
             priority_high: list of file id to set high download priority
             priority_low: list of file id to set low download priority
             priority_normal: list of file id to set normal download priority
-            seed_ratio_limit: Seed inactivity limit in minutes.
+            seed_ratio_limit: Torrent-level seeding ratio.
             seed_ratio_mode: Torrent seed ratio mode
                 Valid options are :py:class:`transmission_rpc.RatioLimitMode`
-            seed_idle_limit: torrent-level seeding ratio
+            seed_idle_limit: Seed inactivity limit in minutes.
             seed_idle_mode: Seed inactivity mode.
                 Valid options are :py:class:`transmission_rpc.IdleMode`
             labels: Array of string labels. Add in rpc 16.
