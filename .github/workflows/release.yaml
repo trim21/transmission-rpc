@@ -9,17 +9,19 @@ jobs:
   release:
     runs-on: ubuntu-22.04
 
+    permissions:
+      id-token: write
+      contents: write
+
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: '3.x'
+          enable-cache: true
 
-      - run: pipx run flit publish
-        env:
-          FLIT_USERNAME: '__token__'
-          FLIT_PASSWORD: ${{ secrets.PYPI_TOKEN }}
+      - run: uv build
+      - run: uv publish
 
       - name: Get Previous Tag
         id: tag
