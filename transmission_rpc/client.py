@@ -1033,13 +1033,13 @@ class Client:
             alt_speed_time_end:
                 Time when alternate speeds should be disabled. Minutes after midnight.
             alt_speed_up:
-                Alternate session upload speed limit (in Kib/s).
+                Alternate session upload speed limit (in KBps).
             blocklist_enabled:
                 Enables the block list
             blocklist_url:
                 Location of the block list. Updated with blocklist-update.
             cache_size_mib:
-                The maximum size of the disk cache in MB
+                The maximum size of the disk cache in MiB
             default_trackers:
                 default trackers to use on public torrents, as tracker tiers like ``tracker_list``.
             dht_enabled:
@@ -1092,11 +1092,11 @@ class Client:
             seed_ratio_limited:
                 Enables seed ration limit.
             speed_limit_down:
-                Download speed limit (in Kib/s).
+                Download speed limit (in KBps).
             speed_limit_down_enabled:
                 Enables download speed limiting.
             speed_limit_up:
-                Upload speed limit (in Kib/s).
+                Upload speed limit (in KBps).
             speed_limit_up_enabled:
                 Enables upload speed limiting.
             start_added_torrents:
