@@ -455,6 +455,22 @@ def test_http_error_status():
         Client().add_torrent(b"torrent")
 
 
+def test_change_torrent_flattens_tracker_replace():
+    m = mock.Mock()
+    pairs = [(0, "https://a.example/announce"), (2, "https://b.example/announce")]
+    with mock.patch("transmission_rpc.client.Client._request", m), mock.patch(
+        "transmission_rpc.client.Client.get_session"
+    ):
+        Client().change_torrent(1, tracker_replace=iter(pairs))
+
+    assert m.call_args.args[1]["trackerReplace"] == [
+        0,
+        "https://a.example/announce",
+        2,
+        "https://b.example/announce",
+    ]
+
+
 def test_ensure_location_str_relative():
     with pytest.raises(ValueError, match="relative"):
         ensure_location_str(pathlib.Path("."))

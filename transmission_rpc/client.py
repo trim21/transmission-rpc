@@ -765,7 +765,8 @@ class Client:
                 "seedRatioMode": seed_ratio_mode,
                 "trackerAdd": tracker_add,
                 "trackerRemove": tracker_remove,
-                "trackerReplace": tracker_replace,
+                # the daemon expects a flat [id, url, id, url, ...] list
+                "trackerReplace": None if tracker_replace is None else [x for pair in tracker_replace for x in pair],
                 "labels": list_or_none(_single_str_as_list(labels)),
                 "trackerList": None if tracker_list is None else "\n\n".join("\n".join(tier) for tier in tracker_list),
                 "group": group,
