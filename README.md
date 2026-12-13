@@ -12,11 +12,11 @@
 hosted on GitHub at [github.com/trim21/transmission-rpc](https://github.com/trim21/transmission-rpc)
 
 Support 2.40 (released 2011-10-05) <= transmission version <= 4.1.0-beta.2 (released 2025-05-12),
-should works fine with newer rpc version but some new feature may be missing.
+should work fine with newer rpc version but some new feature may be missing.
 
 ## versioning
 
-`transmission-rpc` follow [Semantic Versioning](https://semver.org/),
+`transmission-rpc` follows [Semantic Versioning](https://semver.org/),
 report an issue if you found unexpected API break changes at same major version.
 
 Due to the tradition of python packaging community,
@@ -48,7 +48,7 @@ pip install transmission-rpc -U
 
 ## Contributing
 
-All kinds of PRs (docs, feature, bug fixes and eta...) are most welcome.
+All kinds of PRs (docs, feature, bug fixes etc.) are most welcome.
 
 ### Setup Local Development Environment
 
