@@ -96,7 +96,7 @@ class Status(str, enum.Enum):
 
 class Peer(Container):
     """
-    type for :py:attr:`Torrent.peers`
+    type for :py:attr:`~transmission_rpc.Torrent.peers`
     """
 
     @property
@@ -178,7 +178,7 @@ class Peer(Container):
 
 class PeersFrom(Container):
     """
-    type for :py:attr:`Torrent.peers_from`
+    type for :py:attr:`~transmission_rpc.Torrent.peers_from`
     """
 
     @property
@@ -996,7 +996,7 @@ class Torrent(Container):
     @property
     def priority(self) -> Priority:
         """
-        Bandwidth priority as :py:class:`transmission_rpc.Priority`.
+        Bandwidth priority as :py:class:`~transmission_rpc.constants.Priority`.
         Can be one of ``Low``, ``Normal``, ``High``.
         """
 

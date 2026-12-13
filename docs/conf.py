@@ -103,6 +103,20 @@ autodoc_default_options = {
     "exclude-members": "__new__",
 }
 
+nitpicky = True
+nitpick_ignore = [
+    ("py:class", "collections.abc.Iterable"),
+    ("py:class", "datetime.datetime"),
+    ("py:class", "datetime.timedelta"),
+    ("py:class", "logging.Logger"),
+    ("py:class", "pathlib.Path"),
+    ("py:class", "urllib3.response.BaseHTTPResponse"),
+    ("py:class", "urllib3.util.timeout.Timeout"),
+    # the Logger default in Client.__init__ is not valid Python, so Sphinx falls
+    # back to its comma-splitting parser and mangles the Literal annotation
+    ("py:obj", "typing.Literal['http'"),
+]
+
 # Custom sidebar templates, must be a dictionary that maps document names
 # to template names.
 #
