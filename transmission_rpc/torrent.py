@@ -96,7 +96,7 @@ class Status(str, enum.Enum):
 
 class Peer(Container):
     """
-    type for :py:meth:`Torrent.peers`
+    type for :py:attr:`~transmission_rpc.Torrent.peers`
     """
 
     @property
@@ -178,7 +178,7 @@ class Peer(Container):
 
 class PeersFrom(Container):
     """
-    type for :py:meth:`Torrent.peersFrom`
+    type for :py:attr:`~transmission_rpc.Torrent.peers_from`
     """
 
     @property
@@ -212,7 +212,7 @@ class PeersFrom(Container):
 
 class FileStat(Container):
     """
-    type for :py:meth:`Torrent.file_stats`
+    type for :py:attr:`Torrent.file_stats`
     """
 
     @property
@@ -220,7 +220,7 @@ class FileStat(Container):
         return self._get_field("bytes_completed")
 
     @property
-    def wanted(self) -> int:
+    def wanted(self) -> bool:
         return self._get_field("wanted")
 
     @property
@@ -530,9 +530,10 @@ class Torrent(Container):
         If downloading, estimated the ``timedelta`` left until the torrent is done.
         If seeding, estimated the ``timedelta`` left until seed ratio is reached.
 
-        raw `eta` maybe negative:
-        - `-1` for ETA Not Available.
-        - `-2` for ETA Unknown.
+        ``None`` if the raw ``eta`` is negative:
+
+        - ``-1`` for ETA Not Available.
+        - ``-2`` for ETA Unknown.
 
         https://github.com/transmission/transmission/blob/3.00/libtransmission/transmission.h#L1748-L1749
         """
@@ -544,7 +545,7 @@ class Torrent(Container):
 
     @property
     def eta_idle(self) -> timedelta | None:
-        """If seeding, number of seconds left until the idle time limit is reached."""
+        """If seeding, the ``timedelta`` left until the idle time limit is reached, or ``None`` if not available."""
         v = self._get_field("eta_idle")
         if v >= 0:
             return timedelta(seconds=v)
@@ -570,7 +571,7 @@ class Torrent(Container):
 
             from transmission_rpc import Client
 
-            torrent = Client().get_torrent(0)
+            torrent = Client().get_torrent(1)
 
             for file in torrent.get_files():
                 print(file.id)
@@ -667,7 +668,7 @@ class Torrent(Container):
         """
         How much of the metadata the torrent has.
         For torrents added from a torrent this will always be 1.
-        For magnet links, this number will from from 0 to 1 as the metadata is downloaded.
+        For magnet links, this number will go from 0 to 1 as the metadata is downloaded.
         Range is [0..1]
         """
         return float(self._get_field("metadata_percent_complete"))
@@ -775,11 +776,11 @@ class Torrent(Container):
     @property
     def seed_idle_mode(self) -> IdleMode:
         """
-        Seed idle mode as string. Can be one of 'global', 'single' or 'unlimited'.
+        Seed idle mode as :py:class:`transmission_rpc.IdleMode`.
 
-         * global, use session seed idle limit.
-         * single, use torrent seed idle limit. See seed_idle_limit.
-         * unlimited, no seed idle limit.
+         * ``Global``, use session seed idle limit.
+         * ``Single``, use torrent seed idle limit. See seed_idle_limit.
+         * ``Unlimited``, no seed idle limit.
         """
         return IdleMode(self._get_field("seed_idle_mode"))
 
@@ -818,11 +819,9 @@ class Torrent(Container):
     @property
     def torrent_file(self) -> str:
         """
-        torrent file location on transmission server
+        torrent file location on transmission server, for example::
 
-        Examples
-        --------
-        /var/lib/transmission-daemon/.config/transmission-daemon/torrents/00000000000000000000000000.torrent
+            /var/lib/transmission-daemon/.config/transmission-daemon/torrents/00000000000000000000000000.torrent
         """
         return self._get_field("torrent_file")
 
@@ -844,7 +843,12 @@ class Torrent(Container):
 
     @property
     def wanted(self) -> list[int]:
-        """if files are wanted, sorted by file index. 1 for wanted 0 for unwanted"""
+        """
+        if files are wanted, sorted by file index.
+
+        Values are ``1``/``0`` before Transmission 4.1 (except 4.0.0 and 4.0.1),
+        and ``True``/``False`` since 4.1. Both work as booleans.
+        """
         return self._get_field("wanted")
 
     @property
@@ -871,13 +875,15 @@ class Torrent(Container):
         """
         Returns the torrent status. Is either one of 'check pending', 'checking',
         'downloading', 'download pending', 'seeding', 'seed pending' or 'stopped'.
-        The first two is related to verification.
+        The first two are related to verification.
 
         Examples:
 
         .. code-block:: python
 
-            torrent = Torrent()
+            from transmission_rpc import Client
+
+            torrent = Client().get_torrent(1)
             torrent.status.downloading
             torrent.status == 'downloading'
 
@@ -990,8 +996,8 @@ class Torrent(Container):
     @property
     def priority(self) -> Priority:
         """
-        Bandwidth priority as string.
-        Can be one of 'low', 'normal', 'high'. This is a mutator.
+        Bandwidth priority as :py:class:`~transmission_rpc.constants.Priority`.
+        Can be one of ``Low``, ``Normal``, ``High``.
         """
 
         return Priority(self._get_field("bandwidth_priority"))
@@ -1000,7 +1006,6 @@ class Torrent(Container):
     def seed_ratio_limit(self) -> float:
         """
         Torrent seed ratio limit as float. Also see seed_ratio_mode.
-        This is a mutator.
         """
 
         return float(self._get_field("seed_ratio_limit"))
@@ -1008,11 +1013,11 @@ class Torrent(Container):
     @property
     def seed_ratio_mode(self) -> RatioLimitMode:
         """
-        Seed ratio mode as string. Can be one of 'global', 'single' or 'unlimited'.
+        Seed ratio mode as :py:class:`transmission_rpc.RatioLimitMode`.
 
-         * global, use session seed ratio limit.
-         * single, use torrent seed ratio limit. See seed_ratio_limit.
-         * unlimited, no seed ratio limit.
+         * ``Global``, use session seed ratio limit.
+         * ``Single``, use torrent seed ratio limit. See seed_ratio_limit.
+         * ``Unlimited``, no seed ratio limit.
         """
         return RatioLimitMode(self._get_field("seed_ratio_mode"))
 

@@ -10,6 +10,9 @@ Enum
 .. autoclass:: IdleMode
    :members:
 
+.. autoclass:: transmission_rpc.constants.Priority
+   :members:
+
 .. toctree::
    :maxdepth: 2
    :caption: Contents:

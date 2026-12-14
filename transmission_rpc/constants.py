@@ -18,7 +18,7 @@ class Priority(enum.IntEnum):
 
 
 class RatioLimitMode(enum.IntEnum):
-    """torrent radio limit mode"""
+    """torrent ratio limit mode"""
 
     #: follow the global settings
     Global = 0

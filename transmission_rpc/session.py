@@ -110,7 +110,7 @@ class Session(Container):
 
         current = session.download_dir
 
-    https://github.com/transmission/transmission/blob/main/docs/rpc-spec.md#41-session-arguments
+    https://github.com/transmission/transmission/blob/main/docs/rpc-spec.md#41-session-parameters
 
     Warnings:
         setter on session's properties has been removed, please use :py:meth:`Client.set_session` instead
@@ -128,7 +128,7 @@ class Session(Container):
 
     @property
     def alt_speed_time_begin(self) -> int:
-        """when to turn on alt speeds (units: minutes after midnight)"""
+        """when to turn on alt speeds, in minutes after midnight"""
         return self._get_field("alt_speed_time_begin")
 
     @property
@@ -143,7 +143,7 @@ class Session(Container):
 
     @property
     def alt_speed_time_end(self) -> int:
-        """when to turn off alt speeds (units: same)"""
+        """when to turn off alt speeds, in minutes after midnight"""
         return self._get_field("alt_speed_time_end")
 
     @property

@@ -3,7 +3,7 @@ from transmission_rpc import Client
 client = Client()
 
 client.change_torrent(
-    0,
+    1,
     upload_limited=True,  # don't forget this
     upload_limit=100,
     download_limited=True,

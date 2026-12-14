@@ -36,14 +36,11 @@ Set Upload/Download Speed Limit
 Arguments
 -------------------
 
-Each method has it own arguments.
+Each method has its own arguments.
 You can pass arguments as kwargs when you call methods.
 
-But in python, :code:`-` can't be used in a variable name,
-so you need to replace :code:`-` with :code:`_`.
-
-For example, :code:`torrent-add` method support arguments :code:`download-dir`,
-you should call method like this.
+Use snake_case names, as in Transmission 4.1+ RPC,
+for example :code:`download_dir`:
 
 .. code-block :: python
 
@@ -51,8 +48,9 @@ you should call method like this.
 
     Client().add_torrent(torrent_url, download_dir='/path/to/download/dir')
 
-:code:`transmission-rpc` will put
-:code:`{"download-dir": "/path/to/download/dir"}` in arguments.
+:code:`transmission-rpc` sends :code:`{"download_dir": "/path/to/download/dir"}`
+to Transmission 4.1+, and converts names to their legacy form
+(:code:`download-dir`, or camelCase for some fields) for older daemons.
 
 
 you can find rpc version by transmission version from

@@ -34,7 +34,7 @@ Timeouts
 --------
 
 Since most methods results in HTTP requests against Transmission, it is
-possible to provide a argument called ``timeout``. Default timeout is 30 seconds.
+possible to provide an argument called ``timeout``. Default timeout is 30 seconds.
 
 
 .. toctree::

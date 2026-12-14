@@ -169,7 +169,7 @@ def test_add_torrent_raises_on_invalid_metadata(mock_network: Any, success_respo
 
     # Pass an unknown type
     obj = object()
-    with pytest.raises(TypeError, match="torrent must be a URL str"):
+    with pytest.raises(TypeError, match="torrent must be a str "):
         c.add_torrent(cast("Any", obj))
 
 

@@ -761,7 +761,7 @@ class Client:
 
         Parameters:
             ids: torrent(s) to change.
-            timeout: requesst timeout.
+            timeout: request timeout.
             honors_session_limits: true if session upload limits are honored.
             location: new location of the torrent's content
             peer_limit: maximum number of peers
@@ -776,10 +776,10 @@ class Client:
             priority_high: list of file id to set high download priority
             priority_low: list of file id to set low download priority
             priority_normal: list of file id to set normal download priority
-            seed_ratio_limit: Seed inactivity limit in minutes.
+            seed_ratio_limit: Torrent-level seeding ratio.
             seed_ratio_mode: Torrent seed ratio mode
                 Valid options are :py:class:`transmission_rpc.RatioLimitMode`
-            seed_idle_limit: torrent-level seeding ratio
+            seed_idle_limit: Seed inactivity limit in minutes.
             seed_idle_mode: Seed inactivity mode.
                 Valid options are :py:class:`transmission_rpc.IdleMode`
             labels: Array of string labels. Add in rpc 16.
@@ -1018,7 +1018,7 @@ class Client:
         Set session parameters.
 
         Parameters:
-            timeout
+            timeout:
                 request timeout
             alt_speed_down:
                 max global download speed (KBps)
@@ -1033,13 +1033,13 @@ class Client:
             alt_speed_time_end:
                 Time when alternate speeds should be disabled. Minutes after midnight.
             alt_speed_up:
-                Alternate session upload speed limit (in Kib/s).
+                Alternate session upload speed limit (in KBps).
             blocklist_enabled:
                 Enables the block list
             blocklist_url:
                 Location of the block list. Updated with blocklist-update.
             cache_size_mib:
-                The maximum size of the disk cache in MB
+                The maximum size of the disk cache in MiB
             default_trackers:
                 default trackers to use on public torrents, as tracker tiers like ``tracker_list``.
             dht_enabled:
@@ -1090,13 +1090,13 @@ class Client:
             seed_ratio_limit:
                 Seed ratio limit. 1.0 means 1:1 download and upload ratio.
             seed_ratio_limited:
-                Enables seed ration limit.
+                Enables seed ratio limit.
             speed_limit_down:
-                Download speed limit (in Kib/s).
+                Download speed limit (in KBps).
             speed_limit_down_enabled:
                 Enables download speed limiting.
             speed_limit_up:
-                Upload speed limit (in Kib/s).
+                Upload speed limit (in KBps).
             speed_limit_up_enabled:
                 Enables upload speed limiting.
             start_added_torrents:
@@ -1350,5 +1350,5 @@ def _encode_torrent(torrent: BinaryIO | bytes | pathlib.Path) -> str:
     if hasattr(torrent, "read"):
         return base64.b64encode(torrent.read()).decode("utf-8")
     raise TypeError(
-        f"unsupported torrent {torrent!r}: torrent must be a URL str, bytes, a binary file-like object or pathlib.Path"
+        f"unsupported torrent {torrent!r}: torrent must be a str (URL or path on the daemon host), bytes, a binary file-like object or pathlib.Path"
     )
