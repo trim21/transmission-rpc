@@ -423,11 +423,18 @@ class Torrent(Container):
 
     @property
     def available(self) -> float:
-        """Availability in percent"""
-        bytes_all = self.total_size
-        bytes_done = sum(get_field(x, "bytes_completed") for x in self._get_field("file_stats"))
-        bytes_avail = self.desired_available + bytes_done
-        return float((bytes_avail / bytes_all) * 100 if bytes_all else 0)
+        """Availability of the wanted data in percent.
+
+        Formula: (size_when_done - left_until_done + desired_available) / size_when_done
+
+        Example: two 100-byte files, only the first wanted, 10 bytes of it downloaded,
+        a peer has the other 90: (100 - 90 + 90) / 100 = 100%.
+
+        Same formula used in Transmission web client.
+        """
+        size = self.size_when_done
+        avail = size - self.left_until_done + self.desired_available
+        return float(avail / size * 100 if size else 0)
 
     @property
     def availability(self) -> list[int]:
