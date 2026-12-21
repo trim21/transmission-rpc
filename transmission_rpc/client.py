@@ -115,13 +115,21 @@ def ensure_location_str(s: str | pathlib.Path) -> str:
 
 
 def _parse_torrent_id(raw_torrent_id: Any) -> int | str:
+    if isinstance(raw_torrent_id, bool):
+        # bool is an int subclass, but True/False are not torrent ids;
+        # accepting them would silently address torrent 1/0.
+        raise ValueError(f"{raw_torrent_id} is not valid torrent id")
     if isinstance(raw_torrent_id, int):
         if raw_torrent_id >= 0:
             return raw_torrent_id
     elif isinstance(raw_torrent_id, str):
-        if len(raw_torrent_id) != 40 or (set(raw_torrent_id) - _hex_chars):
+        # Info hashes are hex and case-insensitive; users commonly paste
+        # them in upper case (e.g. from magnet links). Normalize to the
+        # lower-case form the daemon reports as hash_string.
+        normalized = raw_torrent_id.lower()
+        if len(normalized) != 40 or (set(normalized) - _hex_chars):
             raise ValueError(f"torrent ids {raw_torrent_id} is not valid torrent id, should be a hex str for sha1 hash")
-        return raw_torrent_id
+        return normalized
     raise ValueError(f"{raw_torrent_id} is not valid torrent id")
 
 
