@@ -1,0 +1,45 @@
+# Migrated from .github/mergify.yml by maintenance-bot
+merge_queue:
+  max_parallel_checks: 1
+  queued_label: ci:queued
+  dequeued_label: ci:dequeued
+queue_rules:
+  - name: default
+    update_method: merge
+pull_request_rules:
+  - name: label conflicts
+    conditions:
+      - conflict
+    actions:
+      label:
+        toggle:
+          - conflict
+  - name: automatic merge
+    conditions:
+      - base == master
+      - or:
+          - approved-count >= 1
+          - label == ci:auto-merge
+      - not:
+          and:
+            - head =* renovate/lockfile-maintenance-*
+            - created-at < 24h ago
+      - check[test-checks] == success
+      - check[test-unix-socket] == success
+      - check[dist-files] == success
+      - check[ty] == success
+      - check[pyright] == success
+      - check[sphinx] == success
+      - check[pre-commit] == success
+      - check[codeql-checks] == success
+      - check[lint] == success
+    actions:
+      queue:
+        name: default
+  - name: backport to 7.x
+    conditions:
+      - label == backport/7.x
+    actions:
+      backport:
+        branches:
+          - 7.x
