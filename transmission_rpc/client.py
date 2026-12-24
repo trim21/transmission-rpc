@@ -57,10 +57,10 @@ _TLS_CERT_FILE_DEFAULT = os.getenv("TRANSMISSION_RPC_PY_CERT_FILE")
 _TLS_VERIFY_DEFAULT = os.getenv("TRANSMISSION_RPC_PY_DISABLE_TLS_VERIFY") != "1"
 
 
-def _torrent_get_fields(arguments: Iterable[str] | None, default: list[str]) -> list[str]:
+def _torrent_get_fields(arguments: Iterable[str] | str | None, default: list[str]) -> list[str]:
     if not arguments:
         return default
-    fields = set(arguments) | {"id", "hash_string"}
+    fields = set(_single_str_as_list(arguments) or []) | {"id", "hash_string"}
     if "pieces" in fields:
         fields.add("piece_count")
     return list(fields)
@@ -640,7 +640,7 @@ class Client:
     def get_torrent(
         self,
         torrent_id: _TorrentID,
-        arguments: Iterable[str] | None = None,
+        arguments: Iterable[str] | str | None = None,
         timeout: _Timeout | None = None,
     ) -> Torrent:
         """
@@ -693,7 +693,7 @@ class Client:
     def get_torrents(
         self,
         ids: _TorrentIDs | None = None,
-        arguments: Iterable[str] | None = None,
+        arguments: Iterable[str] | str | None = None,
         timeout: _Timeout | None = None,
     ) -> list[Torrent]:
         """
@@ -708,7 +708,7 @@ class Client:
         ]
 
     def get_recently_active_torrents(
-        self, arguments: Iterable[str] | None = None, timeout: _Timeout | None = None
+        self, arguments: Iterable[str] | str | None = None, timeout: _Timeout | None = None
     ) -> tuple[list[Torrent], list[int]]:
         """
         Get information for torrents for recently active torrent. If you want to get recently-removed
@@ -752,7 +752,7 @@ class Client:
         tracker_list: Iterable[Iterable[str]] | None = None,
         sequential_download: bool | None = None,
         sequential_download_from_piece: int | None = None,
-        tracker_add: Iterable[str] | None = None,
+        tracker_add: Iterable[str] | str | None = None,
         tracker_replace: Iterable[tuple[int, str]] | None = None,
         tracker_remove: Iterable[int] | None = None,
         **kwargs: Any,
@@ -846,7 +846,7 @@ class Client:
                 "seed_idle_mode": seed_idle_mode,
                 "seed_ratio_limit": seed_ratio_limit,
                 "seed_ratio_mode": seed_ratio_mode,
-                "tracker_add": tracker_add,
+                "tracker_add": list_or_none(_single_str_as_list(tracker_add)),
                 "tracker_remove": tracker_remove,
                 # the daemon expects a flat [id, url, id, url, ...] list
                 "tracker_replace": None if tracker_replace is None else [x for pair in tracker_replace for x in pair],
@@ -943,7 +943,7 @@ class Client:
     def get_session(
         self,
         timeout: _Timeout | None = None,
-        arguments: Iterable[str] | None = None,
+        arguments: Iterable[str] | str | None = None,
     ) -> Session:
         """
         Get session parameters. See the Session class for more information.
@@ -951,7 +951,7 @@ class Client:
 
         data: dict[str, Any] = {}
         if arguments:
-            data["fields"] = list(arguments)
+            data["fields"] = _single_str_as_list(arguments)
 
         self._request(RpcMethod.SessionGet, timeout=timeout, arguments=data)
         self._update_rpc_version()
@@ -989,7 +989,7 @@ class Client:
         peer_port_random_on_start: bool | None = None,
         pex_enabled: bool | None = None,
         port_forwarding_enabled: bool | None = None,
-        preferred_transports: Iterable[Literal["utp", "tcp"]] | None = None,
+        preferred_transports: Iterable[Literal["utp", "tcp"]] | Literal["utp", "tcp"] | None = None,
         queue_stalled_enabled: bool | None = None,
         queue_stalled_minutes: int | None = None,
         rename_partial_files: bool | None = None,
@@ -1167,7 +1167,7 @@ class Client:
                 "peer_port": peer_port,
                 "pex_enabled": pex_enabled,
                 "port_forwarding_enabled": port_forwarding_enabled,
-                "preferred_transports": list_or_none(preferred_transports),
+                "preferred_transports": list_or_none(_single_str_as_list(preferred_transports)),
                 "queue_stalled_enabled": queue_stalled_enabled,
                 "queue_stalled_minutes": queue_stalled_minutes,
                 "rename_partial_files": rename_partial_files,
@@ -1296,10 +1296,10 @@ class Client:
 
         return None
 
-    def get_groups(self, name: list[str] | None = None, *, timeout: _Timeout | None = None) -> dict[str, Group]:
+    def get_groups(self, name: list[str] | str | None = None, *, timeout: _Timeout | None = None) -> dict[str, Group]:
         payload = {}
         if name is not None:
-            payload = {"group": name}
+            payload = {"group": _single_str_as_list(name)}
 
         result: dict[str, Any] = self._request(RpcMethod.GroupGet, payload, timeout=timeout)
 

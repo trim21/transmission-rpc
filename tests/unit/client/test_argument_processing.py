@@ -222,3 +222,25 @@ def test_add_torrent_treats_string_as_filename(mock_network: Any, success_respon
     args = mock_network.call_args[1]["json"]["params"]
     assert args["filename"] == "test.torrent"
     assert "metainfo" not in args
+
+
+def test_single_string_arguments_are_not_split_into_characters(mock_network: Any, success_response: Any) -> None:
+    """A single string for a string-list argument is one item, like ``labels`` already is."""
+    mock_network.return_value = success_response({"torrents": [], "removed": [], "group": []})
+    c = Client()
+
+    c.get_torrents(arguments="name")
+    fields = mock_network.call_args[1]["json"]["params"]["fields"]
+    assert sorted(fields) == ["hash_string", "id", "name"]
+
+    c.get_session(arguments="rpc_version")
+    assert mock_network.call_args[1]["json"]["params"]["fields"] == ["rpc_version"]
+
+    c.change_torrent(1, tracker_add="https://tracker.example/announce")
+    assert mock_network.call_args[1]["json"]["params"]["tracker_add"] == ["https://tracker.example/announce"]
+
+    c.set_session(preferred_transports="utp")
+    assert mock_network.call_args[1]["json"]["params"]["preferred_transports"] == ["utp"]
+
+    c.get_groups("test_g")
+    assert mock_network.call_args[1]["json"]["params"]["group"] == ["test_g"]
