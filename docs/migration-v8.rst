@@ -88,6 +88,13 @@ A first pass over your own code before upgrading::
   which is ``[urls]``; use ``[[url] for url in urls]`` to announce to every
   tracker.
 
+* ``Torrent`` date properties (``activity_date``, ``added_date``,
+  ``date_created``, ``done_date``, ``edit_date``, ``manual_announce_time``,
+  ``start_date``) return ``None`` for negative raw timestamps, which are
+  "no date" sentinels (for example ``manual_announce_time`` is ``-1`` when
+  there is no running announce tier), instead of a pre-epoch ``datetime``.
+  Their return type is now ``datetime | None``.
+
 * ``Torrent.progress`` is rounded down, so an unfinished torrent never reports
   ``100.0``. To test for completion, use ``left_until_done == 0``.
 
