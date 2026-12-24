@@ -489,3 +489,29 @@ def test_groups(tr_client: Client):
     groups = tr_client.get_groups()
 
     assert "test.1" in groups
+
+
+def test_single_string_arguments_are_not_split_into_characters():
+    """A single string for a string-list argument is one item, like ``labels`` already is."""
+    request = mock.Mock(return_value={"torrents": [], "removed": [], "group": []})
+    with mock.patch("transmission_rpc.client.Client._request", request), mock.patch(
+        "transmission_rpc.client.Client.get_session"
+    ):
+        client = Client()
+
+        request.return_value = {"torrents": [{"id": 1, "hashString": "abc"}]}
+        client.get_torrent(1, arguments="name")
+        assert sorted(request.call_args.args[1]["fields"]) == ["hashString", "id", "name"]
+
+        request.return_value = {"torrents": [], "removed": [], "group": []}
+        client.get_torrents(arguments="name")
+        assert sorted(request.call_args.args[1]["fields"]) == ["hashString", "id", "name"]
+
+        client.get_recently_active_torrents(arguments="name")
+        assert sorted(request.call_args.args[1]["fields"]) == ["hashString", "id", "name"]
+
+        client.change_torrent(1, tracker_add="https://tracker.example/announce")
+        assert request.call_args.args[1]["trackerAdd"] == ["https://tracker.example/announce"]
+
+        client.get_groups("test_g")
+        assert request.call_args.args[1]["group"] == ["test_g"]

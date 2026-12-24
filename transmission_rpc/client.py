@@ -551,7 +551,7 @@ class Client:
     def get_torrent(
         self,
         torrent_id: _TorrentID,
-        arguments: Iterable[str] | None = None,
+        arguments: Iterable[str] | str | None = None,
         timeout: _Timeout | None = None,
     ) -> Torrent:
         """
@@ -586,7 +586,7 @@ class Client:
             KeyError: torrent with given ``torrent_id`` not found
         """
         if arguments:
-            arguments = list(set(arguments) | {"id", "hashString"})
+            arguments = list(set(_single_str_as_list(arguments) or []) | {"id", "hashString"})
         else:
             arguments = self.__torrent_get_arguments
         torrent_id = _parse_torrent_id(torrent_id)
@@ -609,7 +609,7 @@ class Client:
     def get_torrents(
         self,
         ids: _TorrentIDs | None = None,
-        arguments: Iterable[str] | None = None,
+        arguments: Iterable[str] | str | None = None,
         timeout: _Timeout | None = None,
     ) -> list[Torrent]:
         """
@@ -618,7 +618,7 @@ class Client:
         Returns a list of Torrent object.
         """
         if arguments:
-            arguments = list(set(arguments) | {"id", "hashString"})
+            arguments = list(set(_single_str_as_list(arguments) or []) | {"id", "hashString"})
         else:
             arguments = self.__torrent_get_arguments
         return [
@@ -627,7 +627,7 @@ class Client:
         ]
 
     def get_recently_active_torrents(
-        self, arguments: Iterable[str] | None = None, timeout: _Timeout | None = None
+        self, arguments: Iterable[str] | str | None = None, timeout: _Timeout | None = None
     ) -> tuple[list[Torrent], list[int]]:
         """
         Get information for torrents for recently active torrent. If you want to get recently-removed
@@ -638,7 +638,7 @@ class Client:
                 list of recently active torrents and list of torrent-id of recently-removed torrents.
         """
         if arguments:
-            arguments = list(set(arguments) | {"id", "hashString"})
+            arguments = list(set(_single_str_as_list(arguments) or []) | {"id", "hashString"})
         else:
             arguments = self.__torrent_get_arguments
 
@@ -669,7 +669,7 @@ class Client:
         seed_idle_mode: int | None = None,
         seed_ratio_limit: float | None = None,
         seed_ratio_mode: int | None = None,
-        tracker_add: Iterable[str] | None = None,
+        tracker_add: Iterable[str] | str | None = None,
         labels: Iterable[str] | None = None,
         group: str | None = None,
         tracker_list: Iterable[Iterable[str]] | None = None,
@@ -763,7 +763,7 @@ class Client:
                 "seedIdleMode": seed_idle_mode,
                 "seedRatioLimit": seed_ratio_limit,
                 "seedRatioMode": seed_ratio_mode,
-                "trackerAdd": tracker_add,
+                "trackerAdd": list_or_none(_single_str_as_list(tracker_add)),
                 "trackerRemove": tracker_remove,
                 # the daemon expects a flat [id, url, id, url, ...] list
                 "trackerReplace": None if tracker_replace is None else [x for pair in tracker_replace for x in pair],
@@ -1180,10 +1180,10 @@ class Client:
 
         return None
 
-    def get_groups(self, name: list[str] | None = None, *, timeout: _Timeout | None = None) -> dict[str, Group]:
+    def get_groups(self, name: list[str] | str | None = None, *, timeout: _Timeout | None = None) -> dict[str, Group]:
         payload = {}
         if name is not None:
-            payload = {"group": name}
+            payload = {"group": _single_str_as_list(name)}
 
         result: dict[str, Any] = self._request(RpcMethod.GroupGet, payload, timeout=timeout)
 
