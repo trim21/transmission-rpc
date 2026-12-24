@@ -157,6 +157,25 @@ def test_change_torrent_flattens_tracker_replace(
     assert mock_network.call_args[1]["json"]["arguments"]["trackerReplace"] == flat
 
 
+def test_change_torrent_materializes_tracker_remove(
+    mock_network: Any, success_response: Any, legacy_response: Any
+) -> None:
+    """Verify that a non-list ``tracker_remove`` iterable is sent as a JSON array.
+
+    ``tracker_remove`` is typed ``Iterable[int]`` like the other list arguments
+    of ``change_torrent``, but it was passed through unmaterialized, so a
+    generator reached the JSON encoder and raised ``TypeError``.
+    """
+    mock_network.side_effect = [success_response(), success_response()]
+    Client().change_torrent(1, tracker_remove=iter([3, 5]))
+    assert mock_network.call_args[1]["json"]["params"]["tracker_remove"] == [3, 5]
+
+    mock_network.reset_mock()
+    mock_network.side_effect = [legacy_response(), legacy_response(), legacy_response()]
+    Client().change_torrent(1, tracker_remove=(3, 5))
+    assert mock_network.call_args[1]["json"]["arguments"]["trackerRemove"] == [3, 5]
+
+
 def test_change_torrent_round_trips_tracker_tiers(mock_network: Any, success_response: Any) -> None:
     mock_network.side_effect = [success_response(), success_response()]
     client = Client()
