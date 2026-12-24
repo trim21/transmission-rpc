@@ -69,15 +69,21 @@ def convert_jsonrpc_args(args: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
-def convert_request_args(args: Mapping[str, Any], *, torrent: bool) -> dict[str, Any]:
+def convert_request_args(args: Mapping[str, Any], *, torrent: bool, group_get: bool = False) -> dict[str, Any]:
     """Convert snake_case request argument names to their legacy variants.
 
     The ``fields`` argument holds field names and the ``ids`` argument may hold
     the special ``recently_active`` value, so those values are converted too.
+
+    ``group_get`` must be true for the group-get method, whose name filter is
+    called ``name`` in JSON-RPC 2.0 but ``group`` in the legacy protocol.
     """
     out: dict[str, Any] = {}
     for key, value in args.items():
-        converted = legacy_name(key, torrent=torrent)
+        if group_get and key == "name":
+            converted = "group"
+        else:
+            converted = legacy_name(key, torrent=torrent)
         if key == "fields" and isinstance(value, list):
             out[converted] = [legacy_name(item, torrent=torrent) if isinstance(item, str) else item for item in value]
         elif key == "ids" and isinstance(value, str):

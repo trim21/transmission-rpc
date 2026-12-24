@@ -311,13 +311,16 @@ def test_group_operations(mock_network: Any, success_response: Any) -> None:
     g = c.get_group("test_g")
     assert g is not None
     assert g.name == "test_g"
+    # JSON-RPC 2.0 group_get filters by `name`; `group` is the legacy spelling
+    # and is ignored by 4.1+ daemons, which then return every group.
+    assert mock_network.call_args[1]["json"]["params"] == {"name": "test_g"}
 
     # Test get_group missing
     assert c.get_group("missing") is None
 
     # Test get_groups with list
     c.get_groups(["test_g"])
-    assert mock_network.call_args[1]["json"]["params"]["group"] == ["test_g"]
+    assert mock_network.call_args[1]["json"]["params"] == {"name": ["test_g"]}
 
 
 def test_get_group_empty(mock_network: Any, success_response: Any) -> None:
