@@ -24,3 +24,18 @@ def test_format_timedelta(delta: datetime.timedelta, expected: str) -> None:
     Verify that `format_timedelta` formats timedelta objects into strings as expected.
     """
     assert utils.format_timedelta(delta) == expected
+
+
+def test_parse_torrent_ids_accepts_uppercase_hash() -> None:
+    from transmission_rpc.client import _parse_torrent_ids
+
+    assert _parse_torrent_ids("A" * 40) == ["a" * 40]
+    assert _parse_torrent_ids(["Ab" * 20]) == ["ab" * 20]
+
+
+@pytest.mark.parametrize("bad_id", [True, False, [True], ["a" * 40, False]])
+def test_parse_torrent_ids_rejects_bool(bad_id: object) -> None:
+    from transmission_rpc.client import _parse_torrent_ids
+
+    with pytest.raises(ValueError, match="not valid torrent id"):
+        _parse_torrent_ids(bad_id)  # type: ignore[arg-type]
