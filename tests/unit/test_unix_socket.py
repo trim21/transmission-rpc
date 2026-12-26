@@ -2,6 +2,9 @@ import pathlib
 import socket
 from unittest import mock
 
+import pytest
+import urllib3
+
 from transmission_rpc._unix_socket import UnixHTTPConnection, UnixHTTPConnectionPool
 
 
@@ -41,6 +44,19 @@ def test_unix_http_connection_pool_repr(tmp_path: pathlib.Path) -> None:
     """Verify `UnixHTTPConnectionPool` string representation."""
     socket_path = str(tmp_path / "sock")
     pool = UnixHTTPConnectionPool(host=socket_path)
-    # Compare lowercased versions to handle Windows path case-insensitivity
-    # and urllib3's host normalization.
-    assert str(pool).lower() == f"UnixHTTPConnectionPool(host={socket_path})".lower()
+    assert str(pool) == f"UnixHTTPConnectionPool(host={socket_path})"
+
+
+@pytest.mark.parametrize("socket_path", ["/run/Transmission.sock", "/run/tränsmission.sock"])
+def test_unix_http_connection_pool_keeps_path(socket_path: str) -> None:
+    """Verify `UnixHTTPConnectionPool` connects to the socket path it was given."""
+    pool = UnixHTTPConnectionPool(host=socket_path, retries=False)
+    with (
+        mock.patch("socket.socket") as mock_socket_cls,
+        mock.patch.object(socket, "AF_UNIX", create=True, new=1),
+    ):
+        mock_sock = mock_socket_cls.return_value
+        mock_sock.connect.side_effect = FileNotFoundError
+        with pytest.raises(urllib3.exceptions.ProtocolError):
+            pool.request("POST", "/transmission/rpc")
+        mock_sock.connect.assert_called_once_with(socket_path)
