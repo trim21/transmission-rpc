@@ -355,3 +355,19 @@ def test_jsonrpc_2_torrent_fields() -> None:
     assert torrent.webseeds_ex[0].url == "https://example.com/file"
     assert torrent.webseeds_ex[0].is_downloading is True
     assert torrent.webseeds_ex[0].download_bytes_per_second == 100
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["activity_date", "added_date", "date_created", "done_date", "edit_date", "manual_announce_time", "start_date"],
+)
+def test_torrent_negative_date_is_none(field: str) -> None:
+    """Negative timestamps are 'no date' sentinels (e.g. manual_announce_time=-1), not pre-epoch dates."""
+    torrent = transmission_rpc.Torrent(fields={"id": 1, field: -1})
+    assert getattr(torrent, field) is None
+
+
+def test_torrent_zero_manual_announce_time_is_epoch() -> None:
+    """manual_announce_time=0 is a valid value: manual announce is allowed right now."""
+    torrent = transmission_rpc.Torrent(fields={"id": 1, "manual_announce_time": 0})
+    assert torrent.manual_announce_time == datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
