@@ -425,7 +425,9 @@ class Client:
             }
         return {
             "method": method.value,
-            "arguments": convert_request_args(arguments, torrent=method in _TORRENT_METHODS),
+            "arguments": convert_request_args(
+                arguments, torrent=method in _TORRENT_METHODS, group_get=method is RpcMethod.GroupGet
+            ),
         }
 
     def _parse_response(
@@ -1289,7 +1291,7 @@ class Client:
 
     def get_group(self, name: str, *, timeout: _Timeout | None = None) -> Group | None:
         self._rpc_version_warning(17)
-        result: dict[str, Any] = self._request(RpcMethod.GroupGet, {"group": name}, timeout=timeout)
+        result: dict[str, Any] = self._request(RpcMethod.GroupGet, {"name": name}, timeout=timeout)
 
         if result["group"]:
             return Group(fields=result["group"][0])
@@ -1299,7 +1301,7 @@ class Client:
     def get_groups(self, name: list[str] | str | None = None, *, timeout: _Timeout | None = None) -> dict[str, Group]:
         payload = {}
         if name is not None:
-            payload = {"group": _single_str_as_list(name)}
+            payload = {"name": _single_str_as_list(name)}
 
         result: dict[str, Any] = self._request(RpcMethod.GroupGet, payload, timeout=timeout)
 

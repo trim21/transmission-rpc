@@ -119,6 +119,8 @@ def test_legacy_requests_convert_args_by_method(mock_network: Any, legacy_respon
         legacy_response(),
         legacy_response(),
         legacy_response(),
+        legacy_response({"group": [{"name": "test_g"}]}),
+        legacy_response({"group": [{"name": "test_g"}]}),
     ]
     c = Client()
 
@@ -129,6 +131,12 @@ def test_legacy_requests_convert_args_by_method(mock_network: Any, legacy_respon
     c.set_session(download_dir="/s", alt_speed_down=100)
     session_set = mock_network.call_args_list[-1][1]["json"]["arguments"]
     assert session_set == {"download-dir": "/s", "alt-speed-down": 100}
+
+    # Legacy group-get filters by `group`, not the JSON-RPC 2.0 `name`.
+    c.get_groups("test_g")
+    assert mock_network.call_args_list[-1][1]["json"]["arguments"] == {"group": ["test_g"]}
+    c.get_group("test_g")
+    assert mock_network.call_args_list[-1][1]["json"]["arguments"] == {"group": "test_g"}
 
 
 def test_legacy_fields_and_ids_conversion(mock_network: Any, legacy_response: Any) -> None:
@@ -251,6 +259,11 @@ def test_request_value_compatibility() -> None:
     assert convert_request_args({"encryption": "allowed"}, torrent=False) == {"encryption": "tolerated"}
     assert convert_request_args({"download_dir": "/d"}, torrent=False) == {"download-dir": "/d"}
     assert convert_request_args({"download_dir": "/d"}, torrent=True) == {"downloadDir": "/d"}
+    # group_get's filter is `name` in JSON-RPC 2.0 and `group` in legacy;
+    # other methods' `name`/`group` arguments keep their spelling.
+    assert convert_request_args({"name": ["g"]}, torrent=False, group_get=True) == {"group": ["g"]}
+    assert convert_request_args({"name": "g"}, torrent=False) == {"name": "g"}
+    assert convert_request_args({"group": "g"}, torrent=True) == {"group": "g"}
 
 
 def test_encryption_value_is_converted_for_selected_protocol(

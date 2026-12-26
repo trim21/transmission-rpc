@@ -243,4 +243,4 @@ def test_single_string_arguments_are_not_split_into_characters(mock_network: Any
     assert mock_network.call_args[1]["json"]["params"]["preferred_transports"] == ["utp"]
 
     c.get_groups("test_g")
-    assert mock_network.call_args[1]["json"]["params"]["group"] == ["test_g"]
+    assert mock_network.call_args[1]["json"]["params"]["name"] == ["test_g"]
