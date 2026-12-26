@@ -47,5 +47,10 @@ class UnixHTTPConnection(HTTPConnection):
 class UnixHTTPConnectionPool(HTTPConnectionPool):
     ConnectionCls = cast("Any", UnixHTTPConnection)
 
+    def __init__(self, host: str, **kwargs: Any):
+        # urllib3 lowercases and IDNA-encodes `host`, which breaks a socket path.
+        super().__init__("localhost", **kwargs)
+        self.host = host
+
     def __str__(self) -> str:
         return f"{type(self).__name__}(host={self.host})"
